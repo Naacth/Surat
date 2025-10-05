@@ -1,0 +1,157 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="animate-fade-in">
+    <!-- Welcome Section -->
+    <div class="mb-8">
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-8 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Selamat Datang, {{ Auth::user()->name }}!</h1>
+                    <p class="text-blue-100 text-lg">{{ ucfirst(Auth::user()->role) }} - {{ Auth::user()->division ?? 'Sistem' }}</p>
+                    <p class="text-blue-200 text-sm mt-2">{{ date('l, d F Y') }}</p>
+                </div>
+                <div class="hidden md:block">
+                    <i class="fas fa-chart-line text-6xl text-blue-200"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Letters -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Total Surat</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ $stats['total_letters'] ?? 0 }}</p>
+                </div>
+                <div class="h-12 w-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-file-alt text-blue-600 dark:text-blue-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incoming Letters -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Surat Masuk</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ $stats['incoming_letters'] ?? 0 }}</p>
+                </div>
+                <div class="h-12 w-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-inbox text-green-600 dark:text-green-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outgoing Letters -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Surat Keluar</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ $stats['outgoing_letters'] ?? 0 }}</p>
+                </div>
+                <div class="h-12 w-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-paper-plane text-purple-600 dark:text-purple-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Dispositions -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Disposisi Pending</p>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ $stats['pending_dispositions'] ?? 0 }}</p>
+                </div>
+                <div class="h-12 w-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-orange-600 dark:text-orange-400 text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & Recent Activity -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Quick Actions -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                <i class="fas fa-bolt text-yellow-500 mr-2"></i>
+                Aksi Cepat
+            </h3>
+            <div class="grid grid-cols-2 gap-4">
+                <a href="{{ route('letters.create') }}" class="flex items-center p-4 bg-blue-50 dark:bg-gray-700 rounded-lg hover:bg-blue-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-blue-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-plus text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Buat Surat</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Surat baru</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('dispositions.create') }}" class="flex items-center p-4 bg-green-50 dark:bg-gray-700 rounded-lg hover:bg-green-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-green-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-share-alt text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Buat Disposisi</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Tugaskan surat</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('letters.index', ['type' => 'incoming']) }}" class="flex items-center p-4 bg-purple-50 dark:bg-gray-700 rounded-lg hover:bg-purple-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-purple-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-inbox text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Surat Masuk</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Lihat surat masuk</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('letters.index', ['type' => 'outgoing']) }}" class="flex items-center p-4 bg-orange-50 dark:bg-gray-700 rounded-lg hover:bg-orange-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-paper-plane text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Surat Keluar</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Lihat surat keluar</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+                <i class="fas fa-history text-blue-500 mr-2"></i>
+                Aktivitas Terbaru
+            </h3>
+            <div class="space-y-4">
+                @forelse($recent_letters ?? [] as $letter)
+                <div class="flex items-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors duration-200">
+                    <div class="h-8 w-8 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-{{ $letter->letter_type === 'incoming' ? 'inbox' : 'paper-plane' }} text-blue-600 dark:text-blue-400 text-sm"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ $letter->subject }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $letter->created_at->diffForHumans() }}</p>
+                    </div>
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium {{ $letter->status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : ($letter->status === 'pending' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300') }}">
+                        {{ ucfirst($letter->status) }}
+                    </span>
+                </div>
+                @empty
+                <div class="text-center py-8">
+                    <i class="fas fa-inbox text-gray-300 dark:text-gray-500 text-4xl mb-4"></i>
+                    <p class="text-gray-500 dark:text-gray-400">Belum ada aktivitas</p>
+                </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

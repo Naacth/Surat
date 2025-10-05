@@ -1,0 +1,59 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 mt-8 animate-fade-in">
+    <div class="mb-6 flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-900">Pemberitahuan</h1>
+        <form method="POST" action="{{ route('notifications.read-all') }}">
+            @csrf
+            @method('PATCH')
+            <button class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-800 transition">
+                <i class="fas fa-check-double mr-2"></i> Tandai semua telah dibaca
+            </button>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-xl shadow border border-gray-200 divide-y">
+        @forelse($notifications as $n)
+        <a href="/{{ $n->type === 'letter' ? 'letters' : 'dispositions' }}/{{ data_get($n->data,'id') }}" 
+           class="block p-4 hover:bg-gray-50 transition {{ $n->read_at ? '' : 'bg-blue-50/50' }}">
+            <div class="flex items-start space-x-3">
+                @php($thumb = data_get($n->data,'thumbnail_url'))
+                @if($thumb)
+                    <div class="h-12 w-16 rounded-md overflow-hidden bg-gray-100 flex-shrink-0">
+                        <img src="{{ $thumb }}" class="h-full w-full object-cover" alt="">
+                    </div>
+                @else
+                    <div class="h-10 w-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center flex-shrink-0">
+                        <i class="fas {{ $n->type === 'disposition' ? 'fa-share-alt' : ($n->type === 'letter' ? 'fa-envelope-open-text' : 'fa-bell') }} text-base"></i>
+                    </div>
+                @endif
+
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-semibold text-gray-900 truncate">{{ $n->title }}</p>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full capitalize
+                            {{ $n->type === 'disposition' ? 'bg-green-100 text-green-700' : 
+                               ($n->type === 'letter' ? 'bg-indigo-100 text-indigo-700' : 
+                               'bg-gray-100 text-gray-700') }}">
+                            {{ $n->type }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-1">{{ $n->message }}</p>
+                    <p class="text-[11px] text-gray-500 mt-1">{{ $n->created_at->diffForHumans() }}</p>
+                </div>
+            </div>
+        </a>
+        @empty
+        <div class="p-10 text-center text-gray-500">
+            <i class="fas fa-bell-slash text-2xl mb-2"></i>
+            <p>Tidak ada notifikasi</p>
+        </div>
+        @endforelse
+    </div>
+
+    <div class="mt-6">
+        {{ $notifications->links() }}
+    </div>
+</div>
+@endsection

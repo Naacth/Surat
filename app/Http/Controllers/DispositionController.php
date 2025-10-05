@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Disposition;
+use App\Models\Letter;
+use App\Models\User;
+use App\Services\NotificationService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Cache;
+
+class DispositionController extends Controller
+{
+    use AuthorizesRequests;
+
+    public function index(Request $request)
+    {
+        $user = auth()->user();
+        
+        // Optimisasi: Gunakan eager loading dengan field spesifik
+        $query = Disposition::with([
+            'letter:id,subject,letter_number,letter_type',
+            'fromUser:id,name',
+            'toUser:id,name'
+        ]);
+
+        // Filter based on user role
+        if ($user->isStaff()) {
+            $query->where('to_user_id', $user->id);
+        } elseif ($user->isPimpinan()) {
+            $query->where(function($q) use ($user) {
+                $q->where('from_user_id', $user->id)
+                  ->orWhere('to_user_id', $user->id);
+            });
+        }
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function($q) use ($search) {
+                $q->where('note', 'like', "%{$search}%")
+                  ->orWhereHas('letter', function($letterQuery) use ($search) {
+                      $letterQuery->where('subject', 'like', "%{$search}%")
+                                 ->orWhere('letter_number', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->get('status'));
+        }
+
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->get('priority'));
+        }
+
+        if ($request->filled('due_date_from')) {
+            $query->whereDate('due_date', '>=', $request->get('due_date_from'));
+        }
+
+        if ($request->filled('due_date_to')) {
+            $query->whereDate('due_date', '<=', $request->get('due_date_to'));
+        }
+
+        $dispositions = $query->orderBy('created_at', 'desc')->paginate(15);
+
+        return view('dispositions.index', compact('dispositions'));
+    }
+
+    public function create()
+    {
+        // Cache letters dan users untuk mengurangi query
+        $letters = Cache::remember('user_letters_' . auth()->id(), 300, function() {
+            return Letter::where('status', '!=', 'completed')
+                ->where('created_by', auth()->id())
+                ->select('id', 'subject', 'letter_number')
+                ->get();
+        });
+            
+        $users = Cache::remember('active_users_for_disposition', 600, function() {
+            return User::where('is_active', true)
+                ->where('id', '!=', auth()->id())
+                ->select('id', 'name', 'division')
+                ->get();
+        });
+
+        return view('dispositions.create', compact('letters', 'users'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'letter_id' => 'required|exists:letters,id',
+            'to_user_id' => 'required|exists:users,id',
+            'note' => 'required|string',
+            'priority' => 'required|in:low,medium,high,urgent',
+            'due_date' => 'required|date|after:today'
+        ]);
+
+        $data = $request->all();
+        $data['from_user_id'] = auth()->id();
+        $data['status'] = 'pending';
+
+        $disposition = Disposition::create($data);
+
+        // Send notification to assigned user
+        NotificationService::sendDispositionNotification($disposition);
+
+        return redirect()->route('dispositions.show', $disposition)
+            ->with('success', 'Disposisi berhasil dibuat!');
+    }
+
+    public function show(Disposition $disposition)
+    {
+        $this->authorize('view', $disposition);
+        
+        $disposition->load(['letter', 'fromUser', 'toUser']);
+        
+        return view('dispositions.show', compact('disposition'));
+    }
+
+    public function edit(Disposition $disposition)
+    {
+        $this->authorize('update', $disposition);
+        
+        $users = User::where('is_active', true)->get();
+        
+        return view('dispositions.edit', compact('disposition', 'users'));
+    }
+
+    public function update(Request $request, Disposition $disposition)
+    {
+        $this->authorize('update', $disposition);
+
+        $request->validate([
+            'note' => 'required|string',
+            'priority' => 'required|in:low,medium,high,urgent',
+            'due_date' => 'required|date|after:today'
+        ]);
+
+        $disposition->update($request->all());
+
+        return redirect()->route('dispositions.show', $disposition)
+            ->with('success', 'Disposisi berhasil diperbarui!');
+    }
+
+    
+
+    public function destroy(Disposition $disposition)
+    {
+        $this->authorize('delete', $disposition);
+        
+        $disposition->delete();
+        
+        return redirect()->route('dispositions.index')
+            ->with('success', 'Disposisi berhasil dihapus!');
+    }
+
+    public function updateStatus(Request $request, Disposition $disposition)
+    {
+        $this->authorize('update', $disposition);
+        
+        $request->validate([
+            'status' => 'required|in:pending,in_progress,completed,rejected'
+        ]);
+
+        $oldStatus = $disposition->status;
+        $disposition->update([
+            'status' => $request->status,
+            'completed_at' => $request->status === 'completed' ? now() : null
+        ]);
+
+        if ($oldStatus !== $request->status) {
+            \App\Services\NotificationService::send(
+                $disposition->from_user_id,
+                'disposition',
+                'Status Disposisi Diperbarui',
+                "Disposisi untuk surat '{$disposition->letter->subject}' telah diubah menjadi {$request->status}",
+                [
+                    'disposition_id' => $disposition->id,
+                    'letter_id' => $disposition->letter_id,
+                    'new_status' => $request->status
+                ]
+            );
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status disposisi berhasil diperbarui'
+        ]);
+    }
+}

@@ -1,0 +1,95 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LetterController;
+use App\Http\Controllers\DispositionController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\SuperAdminController;
+// Removed WhatsApp controllers
+
+// Public routes
+Route::get('/', function () {
+    return redirect()->route('login');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('forgot-password');
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+});
+
+
+
+// Protected routes
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/logout', function () {
+        return redirect()->route('logout');
+    });
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Profile
+    Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
+    Route::post('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
+
+
+    // Letter routes
+    Route::resource('letters', LetterController::class);
+    Route::get('/letters/type/{type}', [LetterController::class, 'index'])->name('letters.type');
+
+    // Disposition routes
+    Route::resource('dispositions', DispositionController::class);
+    Route::patch('/dispositions/{disposition}/status', [DispositionController::class, 'updateStatus'])->name('dispositions.update-status');
+
+    // Notification routes
+    Route::get('/api/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications', [NotificationController::class, 'page'])->name('notifications.page');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
+    // Company settings (Admin or Staff IT)
+    Route::get('/company', [\App\Http\Controllers\CompanyController::class, 'edit'])->name('company.edit');
+    Route::put('/company', [\App\Http\Controllers\CompanyController::class, 'update'])->name('company.update');
+
+    // Pimpinan only routes
+    Route::middleware('role:pimpinan')->group(function () {
+        // Add pimpinan-specific routes here if needed
+    });
+});
+
+// Super Admin routes (admin role only)
+Route::middleware(['auth', 'role:admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('dashboard');
+    
+    // User management routes
+    Route::get('/users', [SuperAdminController::class, 'users'])->name('users');
+    Route::get('/users/create', [SuperAdminController::class, 'createUser'])->name('users.create');
+    Route::post('/users', [SuperAdminController::class, 'storeUser'])->name('users.store');
+    Route::get('/users/{id}/edit', [SuperAdminController::class, 'editUser'])->name('users.edit');
+    Route::put('/users/{id}', [SuperAdminController::class, 'updateUser'])->name('users.update');
+    Route::delete('/users/{id}', [SuperAdminController::class, 'deleteUser'])->name('users.delete');
+    
+    // Company management routes
+    Route::get('/companies', [SuperAdminController::class, 'companies'])->name('companies');
+    Route::get('/companies/create', [SuperAdminController::class, 'createCompany'])->name('companies.create');
+    Route::post('/companies', [SuperAdminController::class, 'storeCompany'])->name('companies.store');
+    Route::get('/companies/{id}/edit', [SuperAdminController::class, 'editCompany'])->name('companies.edit');
+    Route::put('/companies/{id}', [SuperAdminController::class, 'updateCompany'])->name('companies.update');
+    Route::delete('/companies/{id}', [SuperAdminController::class, 'deleteCompany'])->name('companies.delete');
+    
+    // Settings routes
+    Route::get('/settings', [SuperAdminController::class, 'settings'])->name('settings');
+    Route::put('/settings', [SuperAdminController::class, 'updateSettings'])->name('settings.update');
+    
+    // Email notification routes
+    Route::post('/email/send-notification', [SuperAdminController::class, 'sendEmailNotification'])->name('email.send-notification');
+    Route::post('/email/send-bulk-notification', [SuperAdminController::class, 'sendBulkEmailNotification'])->name('email.send-bulk-notification');
+    Route::get('/email/stats', [SuperAdminController::class, 'getEmailStats'])->name('email.stats');
+    
+    // WhatsApp routes removed
+});

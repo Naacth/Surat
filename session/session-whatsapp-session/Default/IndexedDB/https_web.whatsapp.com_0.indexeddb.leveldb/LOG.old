@@ -1,0 +1,193 @@
+2025/10/04-15:26:41.020 3d94 Reusing MANIFEST C:\Users\Nacht\Documents\surat\session\session-whatsapp-session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/10/04-15:26:41.021 3d94 Recovering log #139
+2025/10/04-15:26:41.086 3d94 Reusing old log C:\Users\Nacht\Documents\surat\session\session-whatsapp-session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/000139.log 
+2025/10/04-15:26:41.086 3d94 Delete type=2 #138
+2025/10/04-15:26:41.697 1bc4 Manual compaction at level-0 from '\x008\x00\x00\x00' @ 72057594037927935 : 1 .. '\x009\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:41.706 2068 Manual compaction at level-0 from '\x004\x00\x00\x00' @ 72057594037927935 : 1 .. '\x005\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:41.710 4648 Level-0 table #144: started
+2025/10/04-15:26:41.721 4648 Level-0 table #144: 180643 bytes OK
+2025/10/04-15:26:41.723 4648 Delete type=0 #139
+2025/10/04-15:26:41.725 4648 Manual compaction at level-0 from '\x006\x00\x00\x00' @ 72057594037927935 : 1 .. '\x007\x00\x00\x00' @ 0 : 0; will stop at '\x00:\x00\x00\xc8\x0d\x00l\x00o\x00c\x00a\x00l\x00_\x00s\x00t\x00o\x00r\x00a\x00g\x00e' @ 25503 : 1
+2025/10/04-15:26:41.725 4648 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:41.746 4648 Generated table #145@0: 4608 keys, 83514 bytes
+2025/10/04-15:26:41.746 4648 Compacted 1@0 + 1@1 files => 83514 bytes
+2025/10/04-15:26:41.748 4648 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:41.748 4648 Delete type=2 #144
+2025/10/04-15:26:41.750 4648 Manual compaction at level-0 from '\x00:\x00\x00\xc8\x0d\x00l\x00o\x00c\x00a\x00l\x00_\x00s\x00t\x00o\x00r\x00a\x00g\x00e' @ 25503 : 1 .. '\x007\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:41.751 4648 Level-0 table #147: started
+2025/10/04-15:26:41.774 4648 Level-0 table #147: 511 bytes OK
+2025/10/04-15:26:41.776 4648 Delete type=2 #141
+2025/10/04-15:26:41.776 4648 Delete type=0 #143
+2025/10/04-15:26:41.780 4648 Manual compaction at level-0 from '\x009\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00:\x00\x00\x00' @ 0 : 0; will stop at '\x00;\x00\x00\x05' @ 30763 : 1
+2025/10/04-15:26:41.780 4648 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:41.794 4648 Generated table #148@0: 4594 keys, 81190 bytes
+2025/10/04-15:26:41.794 4648 Compacted 1@0 + 1@1 files => 81190 bytes
+2025/10/04-15:26:41.795 4648 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:41.796 4648 Delete type=2 #147
+2025/10/04-15:26:41.798 4648 Manual compaction at level-0 from '\x00;\x00\x00\x05' @ 30763 : 1 .. '\x00:\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:41.799 121c Level-0 table #150: started
+2025/10/04-15:26:41.803 121c Level-0 table #150: 4677 bytes OK
+2025/10/04-15:26:41.805 121c Delete type=2 #145
+2025/10/04-15:26:41.805 121c Delete type=0 #146
+2025/10/04-15:26:41.809 121c Manual compaction at level-0 from '\x005\x00\x00\x00' @ 72057594037927935 : 1 .. '\x006\x00\x00\x00' @ 0 : 0; will stop at '\x00;\x00\x00\xc8\x11\x00w\x00o\x00r\x00k\x00e\x00r\x00_\x00w\x00a\x00m\x00_\x00e\x00v\x00e\x00n\x00t\x00s' @ 31096 : 1
+2025/10/04-15:26:41.809 121c Compacting 1@0 + 1@1 files
+2025/10/04-15:26:41.823 121c Generated table #151@0: 4708 keys, 84188 bytes
+2025/10/04-15:26:41.823 121c Compacted 1@0 + 1@1 files => 84188 bytes
+2025/10/04-15:26:41.824 121c compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:41.825 121c Delete type=2 #150
+2025/10/04-15:26:41.827 121c Manual compaction at level-0 from '\x00;\x00\x00\xc8\x11\x00w\x00o\x00r\x00k\x00e\x00r\x00_\x00w\x00a\x00m\x00_\x00e\x00v\x00e\x00n\x00t\x00s' @ 31096 : 1 .. '\x006\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:41.829 3874 Level-0 table #153: started
+2025/10/04-15:26:41.846 3874 Level-0 table #153: 505 bytes OK
+2025/10/04-15:26:41.848 3874 Delete type=2 #148
+2025/10/04-15:26:41.848 3874 Delete type=0 #149
+2025/10/04-15:26:41.851 3874 Manual compaction at level-0 from '\x00:\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00;\x00\x00\x00' @ 0 : 0; will stop at '\x00:\x00\x00\xc8\x0d\x00l\x00o\x00c\x00a\x00l\x00_\x00s\x00t\x00o\x00r\x00a\x00g\x00e' @ 31161 : 0
+2025/10/04-15:26:41.851 3874 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:41.864 3874 Generated table #154@0: 4687 keys, 83702 bytes
+2025/10/04-15:26:41.864 3874 Compacted 1@0 + 1@1 files => 83702 bytes
+2025/10/04-15:26:41.865 3874 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:41.866 3874 Delete type=2 #153
+2025/10/04-15:26:41.868 3874 Manual compaction at level-0 from '\x00:\x00\x00\xc8\x0d\x00l\x00o\x00c\x00a\x00l\x00_\x00s\x00t\x00o\x00r\x00a\x00g\x00e' @ 31161 : 0 .. '\x00;\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:41.877 121c Level-0 table #156: started
+2025/10/04-15:26:41.882 121c Level-0 table #156: 26212 bytes OK
+2025/10/04-15:26:41.883 121c Delete type=2 #151
+2025/10/04-15:26:41.883 121c Delete type=0 #152
+2025/10/04-15:26:41.887 121c Manual compaction at level-0 from '\x00(\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00)\x00\x00\x00' @ 0 : 0; will stop at '\x00(\x0a\x02\x03\x00\x00\x00\x00\x00\x00\x1c@' @ 32477 : 0
+2025/10/04-15:26:41.887 121c Compacting 1@0 + 1@1 files
+2025/10/04-15:26:41.900 121c Generated table #157@0: 3650 keys, 32660 bytes
+2025/10/04-15:26:41.900 121c Compacted 1@0 + 1@1 files => 32660 bytes
+2025/10/04-15:26:41.901 121c compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:41.901 121c Delete type=2 #156
+2025/10/04-15:26:41.903 121c Manual compaction at level-0 from '\x00(\x0a\x02\x03\x00\x00\x00\x00\x00\x00\x1c@' @ 32477 : 0 .. '\x00)\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:41.903 121c Manual compaction at level-1 from '\x00(\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00)\x00\x00\x00' @ 0 : 0; will stop at '\x00;\x00\x00\xc8\x11\x00w\x00o\x00r\x00k\x00e\x00r\x00_\x00w\x00a\x00m\x00_\x00e\x00v\x00e\x00n\x00t\x00s' @ 31096 : 1
+2025/10/04-15:26:41.903 121c Compacting 1@1 + 1@2 files
+2025/10/04-15:26:41.911 121c Generated table #158@1: 313 keys, 4429 bytes
+2025/10/04-15:26:41.911 121c Compacted 1@1 + 1@2 files => 4429 bytes
+2025/10/04-15:26:41.912 121c compacted to: files[ 0 0 1 0 0 0 0 ]
+2025/10/04-15:26:41.912 121c Delete type=2 #157
+2025/10/04-15:26:41.914 121c Manual compaction at level-1 from '\x00;\x00\x00\xc8\x11\x00w\x00o\x00r\x00k\x00e\x00r\x00_\x00w\x00a\x00m\x00_\x00e\x00v\x00e\x00n\x00t\x00s' @ 31096 : 1 .. '\x00)\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.146 3874 Level-0 table #160: started
+2025/10/04-15:26:42.150 3874 Level-0 table #160: 6119 bytes OK
+2025/10/04-15:26:42.153 3874 Delete type=2 #106
+2025/10/04-15:26:42.153 3874 Delete type=2 #154
+2025/10/04-15:26:42.153 3874 Delete type=0 #155
+2025/10/04-15:26:42.159 3874 Manual compaction at level-0 from '\x00<\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00=\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.161 3874 Level-0 table #162: started
+2025/10/04-15:26:42.182 3874 Level-0 table #162: 984 bytes OK
+2025/10/04-15:26:42.184 3874 Delete type=0 #159
+2025/10/04-15:26:42.186 3874 Manual compaction at level-0 from '\x00=\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00>\x00\x00\x00' @ 0 : 0; will stop at '\x00=\x00\x00\x05' @ 32840 : 0
+2025/10/04-15:26:42.186 3874 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.192 3874 Generated table #163@0: 303 keys, 6015 bytes
+2025/10/04-15:26:42.192 3874 Compacted 1@0 + 1@1 files => 6015 bytes
+2025/10/04-15:26:42.193 3874 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.194 3874 Delete type=2 #162
+2025/10/04-15:26:42.196 3874 Manual compaction at level-0 from '\x00=\x00\x00\x05' @ 32840 : 0 .. '\x00>\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.197 148c Level-0 table #165: started
+2025/10/04-15:26:42.219 148c Level-0 table #165: 2056 bytes OK
+2025/10/04-15:26:42.220 148c Delete type=2 #160
+2025/10/04-15:26:42.220 148c Delete type=0 #161
+2025/10/04-15:26:42.227 148c Manual compaction at level-0 from '\x00>\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00?\x00\x00\x00' @ 0 : 0; will stop at '\x00G\x01\x02\x03\x00\x00\x00\x00\x00\x00\xf0?' @ 32921 : 1
+2025/10/04-15:26:42.227 148c Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.231 148c Generated table #166@0: 358 keys, 7084 bytes
+2025/10/04-15:26:42.231 148c Compacted 1@0 + 1@1 files => 7084 bytes
+2025/10/04-15:26:42.232 148c compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.233 148c Delete type=2 #165
+2025/10/04-15:26:42.235 148c Manual compaction at level-0 from '\x00G\x01\x02\x03\x00\x00\x00\x00\x00\x00\xf0?' @ 32921 : 1 .. '\x00?\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.236 148c Level-0 table #168: started
+2025/10/04-15:26:42.252 148c Level-0 table #168: 249 bytes OK
+2025/10/04-15:26:42.254 148c Delete type=2 #163
+2025/10/04-15:26:42.254 148c Delete type=0 #164
+2025/10/04-15:26:42.257 148c Manual compaction at level-0 from '\x00?\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00@\x00\x00\x00' @ 0 : 0; will stop at '\x00?\x00\x00\x05' @ 32937 : 0
+2025/10/04-15:26:42.257 148c Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.262 148c Generated table #169@0: 356 keys, 7042 bytes
+2025/10/04-15:26:42.262 148c Compacted 1@0 + 1@1 files => 7042 bytes
+2025/10/04-15:26:42.263 148c compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.264 148c Delete type=2 #168
+2025/10/04-15:26:42.266 148c Manual compaction at level-0 from '\x00?\x00\x00\x05' @ 32937 : 0 .. '\x00@\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.267 3874 Level-0 table #171: started
+2025/10/04-15:26:42.284 3874 Level-0 table #171: 249 bytes OK
+2025/10/04-15:26:42.285 3874 Delete type=2 #166
+2025/10/04-15:26:42.285 3874 Delete type=0 #167
+2025/10/04-15:26:42.289 3874 Manual compaction at level-0 from '\x00@\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00A\x00\x00\x00' @ 0 : 0; will stop at '\x00@\x00\x00\x05' @ 32943 : 0
+2025/10/04-15:26:42.289 3874 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.294 3874 Generated table #172@0: 354 keys, 6997 bytes
+2025/10/04-15:26:42.294 3874 Compacted 1@0 + 1@1 files => 6997 bytes
+2025/10/04-15:26:42.295 3874 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.296 3874 Delete type=2 #171
+2025/10/04-15:26:42.298 3874 Manual compaction at level-0 from '\x00@\x00\x00\x05' @ 32943 : 0 .. '\x00A\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.299 3874 Level-0 table #174: started
+2025/10/04-15:26:42.317 3874 Level-0 table #174: 249 bytes OK
+2025/10/04-15:26:42.319 3874 Delete type=2 #169
+2025/10/04-15:26:42.319 3874 Delete type=0 #170
+2025/10/04-15:26:42.322 3874 Manual compaction at level-0 from '\x00A\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00B\x00\x00\x00' @ 0 : 0; will stop at '\x00A\x00\x00\x05' @ 32949 : 0
+2025/10/04-15:26:42.322 3874 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.328 3874 Generated table #175@0: 352 keys, 6968 bytes
+2025/10/04-15:26:42.328 3874 Compacted 1@0 + 1@1 files => 6968 bytes
+2025/10/04-15:26:42.329 3874 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.329 3874 Delete type=2 #174
+2025/10/04-15:26:42.331 3874 Manual compaction at level-0 from '\x00A\x00\x00\x05' @ 32949 : 0 .. '\x00B\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.332 35c0 Level-0 table #177: started
+2025/10/04-15:26:42.348 35c0 Level-0 table #177: 249 bytes OK
+2025/10/04-15:26:42.350 35c0 Delete type=2 #172
+2025/10/04-15:26:42.350 35c0 Delete type=0 #173
+2025/10/04-15:26:42.353 35c0 Manual compaction at level-0 from '\x00B\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00C\x00\x00\x00' @ 0 : 0; will stop at '\x00B\x00\x00\x05' @ 32955 : 0
+2025/10/04-15:26:42.353 35c0 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.358 35c0 Generated table #178@0: 350 keys, 6947 bytes
+2025/10/04-15:26:42.358 35c0 Compacted 1@0 + 1@1 files => 6947 bytes
+2025/10/04-15:26:42.360 35c0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.360 35c0 Delete type=2 #177
+2025/10/04-15:26:42.362 35c0 Manual compaction at level-0 from '\x00B\x00\x00\x05' @ 32955 : 0 .. '\x00C\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.363 35c0 Level-0 table #180: started
+2025/10/04-15:26:42.382 35c0 Level-0 table #180: 249 bytes OK
+2025/10/04-15:26:42.383 35c0 Delete type=2 #175
+2025/10/04-15:26:42.383 35c0 Delete type=0 #176
+2025/10/04-15:26:42.387 35c0 Manual compaction at level-0 from '\x00F\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00G\x00\x00\x00' @ 0 : 0; will stop at '\x00F\x00\x00\x05' @ 32961 : 0
+2025/10/04-15:26:42.387 35c0 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.392 35c0 Generated table #181@0: 348 keys, 6879 bytes
+2025/10/04-15:26:42.392 35c0 Compacted 1@0 + 1@1 files => 6879 bytes
+2025/10/04-15:26:42.393 35c0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.393 35c0 Delete type=2 #180
+2025/10/04-15:26:42.395 35c0 Manual compaction at level-0 from '\x00F\x00\x00\x05' @ 32961 : 0 .. '\x00G\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.396 3874 Level-0 table #183: started
+2025/10/04-15:26:42.415 3874 Level-0 table #183: 249 bytes OK
+2025/10/04-15:26:42.417 3874 Delete type=2 #178
+2025/10/04-15:26:42.417 3874 Delete type=0 #179
+2025/10/04-15:26:42.420 3874 Manual compaction at level-0 from '\x00D\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00E\x00\x00\x00' @ 0 : 0; will stop at '\x00D\x00\x00\x05' @ 32967 : 0
+2025/10/04-15:26:42.420 3874 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.425 3874 Generated table #184@0: 346 keys, 6781 bytes
+2025/10/04-15:26:42.425 3874 Compacted 1@0 + 1@1 files => 6781 bytes
+2025/10/04-15:26:42.427 3874 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.427 3874 Delete type=2 #183
+2025/10/04-15:26:42.429 3874 Manual compaction at level-0 from '\x00D\x00\x00\x05' @ 32967 : 0 .. '\x00E\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.430 35c0 Level-0 table #186: started
+2025/10/04-15:26:42.449 35c0 Level-0 table #186: 249 bytes OK
+2025/10/04-15:26:42.451 35c0 Delete type=2 #181
+2025/10/04-15:26:42.451 35c0 Delete type=0 #182
+2025/10/04-15:26:42.455 35c0 Manual compaction at level-0 from '\x00E\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00F\x00\x00\x00' @ 0 : 0; will stop at '\x00E\x00\x00\x05' @ 32973 : 0
+2025/10/04-15:26:42.455 35c0 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.460 35c0 Generated table #187@0: 344 keys, 6781 bytes
+2025/10/04-15:26:42.460 35c0 Compacted 1@0 + 1@1 files => 6781 bytes
+2025/10/04-15:26:42.462 35c0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.462 35c0 Delete type=2 #186
+2025/10/04-15:26:42.464 35c0 Manual compaction at level-0 from '\x00E\x00\x00\x05' @ 32973 : 0 .. '\x00F\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:42.465 35c0 Level-0 table #189: started
+2025/10/04-15:26:42.486 35c0 Level-0 table #189: 249 bytes OK
+2025/10/04-15:26:42.488 35c0 Delete type=2 #184
+2025/10/04-15:26:42.488 35c0 Delete type=0 #185
+2025/10/04-15:26:42.491 35c0 Manual compaction at level-0 from '\x00C\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00D\x00\x00\x00' @ 0 : 0; will stop at '\x00C\x00\x00\x05' @ 32979 : 0
+2025/10/04-15:26:42.491 35c0 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:42.496 35c0 Generated table #190@0: 342 keys, 6692 bytes
+2025/10/04-15:26:42.496 35c0 Compacted 1@0 + 1@1 files => 6692 bytes
+2025/10/04-15:26:42.497 35c0 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:42.498 35c0 Delete type=2 #189
+2025/10/04-15:26:42.499 35c0 Manual compaction at level-0 from '\x00C\x00\x00\x05' @ 32979 : 0 .. '\x00D\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/10/04-15:26:43.124 3d94 Level-0 table #192: started
+2025/10/04-15:26:43.133 3d94 Level-0 table #192: 16491 bytes OK
+2025/10/04-15:26:43.141 3d94 Delete type=2 #187
+2025/10/04-15:26:43.141 3d94 Delete type=0 #188
+2025/10/04-15:26:43.163 3d94 Manual compaction at level-0 from '\x00J\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00K\x00\x00\x00' @ 0 : 0; will stop at '\x00J\x00\x00\x05' @ 33983 : 1
+2025/10/04-15:26:43.163 3d94 Compacting 1@0 + 1@1 files
+2025/10/04-15:26:43.174 3d94 Generated table #193@0: 907 keys, 15344 bytes
+2025/10/04-15:26:43.174 3d94 Compacted 1@0 + 1@1 files => 15344 bytes
+2025/10/04-15:26:43.179 3d94 compacted to: files[ 0 1 1 0 0 0 0 ]
+2025/10/04-15:26:43.179 3d94 Delete type=2 #192
+2025/10/04-15:26:43.184 3d94 Manual compaction at level-0 from '\x00J\x00\x00\x05' @ 33983 : 1 .. '\x00K\x00\x00\x00' @ 0 : 0; will stop at (end)

@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Letter;
+use App\Models\Disposition;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+
+class DashboardController extends Controller
+{
+    public function index()
+    {
+        $user = Auth::user();
+        
+        // Cache statistics untuk 5 menit untuk mengurangi beban database
+        $cacheKey = "dashboard_stats_user_{$user->id}";
+        $stats = Cache::remember($cacheKey, 300, function() use ($user) {
+            return $this->getStatistics($user);
+        });
+        
+        // Cache recent letters untuk 2 menit
+        $recentCacheKey = "recent_letters_user_{$user->id}";
+        $recent_letters = Cache::remember($recentCacheKey, 120, function() use ($user) {
+            return $this->getRecentLetters($user);
+        });
+        
+        return view('dashboard', compact('stats', 'recent_letters'));
+    }
+
+    private function getStatistics($user)
+    {
+        // Optimisasi: Gunakan satu query dengan conditional aggregation
+        $letterQuery = Letter::query();
+        
+        // Filter based on user role
+        if ($user->isStaff()) {
+            $letterQuery->where(function($q) use ($user) {
+                $q->where('created_by', $user->id)
+                  ->orWhere('assigned_to', $user->id);
+            });
+        } elseif ($user->isPimpinan()) {
+            $letterQuery->where(function($q) use ($user) {
+                $q->where('created_by', $user->id)
+                  ->orWhere('assigned_to', $user->id)
+                  ->orWhere('division', $user->division);
+            });
+        }
+
+        // Gunakan conditional aggregation untuk menghitung semua statistik dalam satu query
+        $letterStats = $letterQuery->selectRaw('
+            COUNT(*) as total_letters,
+            SUM(CASE WHEN letter_type = "incoming" THEN 1 ELSE 0 END) as incoming_letters,
+            SUM(CASE WHEN letter_type = "outgoing" THEN 1 ELSE 0 END) as outgoing_letters
+        ')->first();
+        
+        // Optimisasi: Query dispositions dengan kondisi yang sama
+        $dispositionQuery = Disposition::query();
+        if ($user->isStaff()) {
+            $dispositionQuery->where('to_user_id', $user->id);
+        } elseif ($user->isPimpinan()) {
+            $dispositionQuery->where(function($q) use ($user) {
+                $q->where('from_user_id', $user->id)
+                  ->orWhere('to_user_id', $user->id);
+            });
+        }
+        
+        $pending_dispositions = $dispositionQuery->where('status', 'pending')->count();
+
+        return [
+            'total_letters' => $letterStats->total_letters ?? 0,
+            'incoming_letters' => $letterStats->incoming_letters ?? 0,
+            'outgoing_letters' => $letterStats->outgoing_letters ?? 0,
+            'pending_dispositions' => $pending_dispositions
+        ];
+    }
+
+    private function getRecentLetters($user)
+    {
+        $query = Letter::with(['creator:id,name', 'assignee:id,name'])
+            ->orderBy('created_at', 'desc')
+            ->limit(5);
+
+        // Filter based on user role
+        if ($user->isStaff()) {
+            $query->where(function($q) use ($user) {
+                $q->where('created_by', $user->id)
+                  ->orWhere('assigned_to', $user->id);
+            });
+        } elseif ($user->isPimpinan()) {
+            $query->where(function($q) use ($user) {
+                $q->where('created_by', $user->id)
+                  ->orWhere('assigned_to', $user->id)
+                  ->orWhere('division', $user->division);
+            });
+        }
+
+        return $query->get();
+    }
+}
