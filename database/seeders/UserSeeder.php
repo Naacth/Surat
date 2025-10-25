@@ -70,10 +70,10 @@ class UserSeeder extends Seeder
             'is_active' => true
         ]);
 
-        // Staff Users
+        // Staff Users - 6 staff sesuai divisi
         User::create([
             'name' => 'Staff Personalia',
-            'email' => 'staff@demo.com',
+            'email' => 'personalia@demo.com',
             'password' => Hash::make('demo123'),
             'role' => 'staff',
             'division' => 'Personalia/HR',

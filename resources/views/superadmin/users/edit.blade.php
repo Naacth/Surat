@@ -76,7 +76,21 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Divisi</label>
-                    <input type="text" name="division" value="{{ old('division', $user->division) }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    <select name="division" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        <option value="">Pilih Divisi</option>
+                        <option value="IT" {{ old('division', $user->division) === 'IT' ? 'selected' : '' }}>IT</option>
+                        <option value="Direksi" {{ old('division', $user->division) === 'Direksi' ? 'selected' : '' }}>Direksi</option>
+                        <option value="Komisaris" {{ old('division', $user->division) === 'Komisaris' ? 'selected' : '' }}>Komisaris</option>
+                        <option value="Personalia/HR" {{ old('division', $user->division) === 'Personalia/HR' ? 'selected' : '' }}>Personalia/HR</option>
+                        <option value="Keuangan/Akuntansi" {{ old('division', $user->division) === 'Keuangan/Akuntansi' ? 'selected' : '' }}>Keuangan/Akuntansi</option>
+                        <option value="Perpajakan" {{ old('division', $user->division) === 'Perpajakan' ? 'selected' : '' }}>Perpajakan</option>
+                        <option value="Operasional" {{ old('division', $user->division) === 'Operasional' ? 'selected' : '' }}>Operasional</option>
+                        <option value="Pengadaan" {{ old('division', $user->division) === 'Pengadaan' ? 'selected' : '' }}>Pengadaan</option>
+                        <option value="IT/Media Kreatif" {{ old('division', $user->division) === 'IT/Media Kreatif' ? 'selected' : '' }}>IT/Media Kreatif</option>
+                        <option value="Marketing" {{ old('division', $user->division) === 'Marketing' ? 'selected' : '' }}>Marketing</option>
+                        <option value="Produksi" {{ old('division', $user->division) === 'Produksi' ? 'selected' : '' }}>Produksi</option>
+                        <option value="Lainnya" {{ old('division', $user->division) === 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                    </select>
                     @error('division')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror

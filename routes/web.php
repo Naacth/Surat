@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
     // Letter routes
     Route::resource('letters', LetterController::class);
     Route::get('/letters/type/{type}', [LetterController::class, 'index'])->name('letters.type');
+    Route::get('/letters/{letter}/download', [LetterController::class, 'download'])->name('letters.download');
 
     // Disposition routes
     Route::resource('dispositions', DispositionController::class);
@@ -57,8 +58,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/company', [\App\Http\Controllers\CompanyController::class, 'update'])->name('company.update');
 
     // Pimpinan only routes
-    Route::middleware('role:pimpinan')->group(function () {
-        // Add pimpinan-specific routes here if needed
+    Route::middleware('role:pimpinan')->prefix('leader')->name('leader.')->group(function () {
+        Route::get('/dashboard', [\App\Http\Controllers\LeaderDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/letters', [\App\Http\Controllers\LeaderDashboardController::class, 'getAllLetters'])->name('letters');
+        Route::get('/dispositions', [\App\Http\Controllers\LeaderDashboardController::class, 'getAllDispositions'])->name('dispositions');
+        Route::get('/staff/{id}/letters', [\App\Http\Controllers\LeaderDashboardController::class, 'getStaffLetters'])->name('staff.letters');
+        Route::get('/staff/{id}/dispositions', [\App\Http\Controllers\LeaderDashboardController::class, 'getStaffDispositions'])->name('staff.dispositions');
     });
 });
 

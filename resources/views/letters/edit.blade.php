@@ -173,7 +173,7 @@
                                 <i class="fas fa-file text-gray-500 mr-2"></i>
                                 <span class="text-sm text-gray-700">{{ basename($letter->file_path) }}</span>
                             </div>
-                            <a href="{{ asset('storage/' . $letter->file_path) }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                            <a href="{{ route('letters.download', $letter) }}" class="text-blue-600 hover:text-blue-800 text-sm">
                                 <i class="fas fa-download mr-1"></i>
                                 Download
                             </a>

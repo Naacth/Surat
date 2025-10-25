@@ -180,7 +180,7 @@
                                 </span>
                             </button>
 
-                            <!-- Backdrop -->
+                            <!-- Backdrop - Transparent overlay -->
                             <div x-show="open" 
                                  x-transition:enter="transition ease-out duration-200"
                                  x-transition:enter-start="opacity-0"
@@ -189,7 +189,7 @@
                                  x-transition:leave-start="opacity-100"
                                  x-transition:leave-end="opacity-0"
                                  @click="open = false"
-                                 class="fixed inset-0 bg-black bg-opacity-10 z-40"
+                                 class="fixed inset-0 z-40"
                                  style="display: none;">
                             </div>
 

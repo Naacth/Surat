@@ -177,7 +177,7 @@
                     </a>
                     
                     @if($letter->file_path)
-                    <a href="{{ asset('storage/' . $letter->file_path) }}" target="_blank" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center">
+                    <a href="{{ route('letters.download', $letter) }}" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center">
                         <i class="fas fa-download mr-2"></i>
                         Download File
                     </a>

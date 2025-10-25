@@ -21,7 +21,7 @@
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <!-- Total Letters -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+        <a href="{{ route('letters.index') }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600 cursor-pointer">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Total Surat</p>
@@ -31,10 +31,10 @@
                     <i class="fas fa-file-alt text-blue-600 dark:text-blue-400 text-xl"></i>
                 </div>
             </div>
-        </div>
+        </a>
 
         <!-- Incoming Letters -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+        <a href="{{ route('letters.index', ['type' => 'incoming']) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-lg hover:border-green-300 dark:hover:border-green-600 cursor-pointer">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Surat Masuk</p>
@@ -44,10 +44,10 @@
                     <i class="fas fa-inbox text-green-600 dark:text-green-400 text-xl"></i>
                 </div>
             </div>
-        </div>
+        </a>
 
         <!-- Outgoing Letters -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+        <a href="{{ route('letters.index', ['type' => 'outgoing']) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-lg hover:border-purple-300 dark:hover:border-purple-600 cursor-pointer">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Surat Keluar</p>
@@ -57,10 +57,10 @@
                     <i class="fas fa-paper-plane text-purple-600 dark:text-purple-400 text-xl"></i>
                 </div>
             </div>
-        </div>
+        </a>
 
         <!-- Pending Dispositions -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-md">
+        <a href="{{ route('dispositions.index') }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover-lift transition-all duration-300 hover:shadow-lg hover:border-orange-300 dark:hover:border-orange-600 cursor-pointer">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm font-medium text-gray-600 dark:text-gray-300">Disposisi Pending</p>
@@ -70,7 +70,7 @@
                     <i class="fas fa-clock text-orange-600 dark:text-orange-400 text-xl"></i>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 
     <!-- Quick Actions & Recent Activity -->

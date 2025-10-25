@@ -15,6 +15,11 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
+        // Redirect pimpinan ke dashboard khusus
+        if ($user->isPimpinan()) {
+            return redirect()->route('leader.dashboard');
+        }
+        
         // Cache statistics untuk 5 menit untuk mengurangi beban database
         $cacheKey = "dashboard_stats_user_{$user->id}";
         $stats = Cache::remember($cacheKey, 300, function() use ($user) {
@@ -42,11 +47,8 @@ class DashboardController extends Controller
                   ->orWhere('assigned_to', $user->id);
             });
         } elseif ($user->isPimpinan()) {
-            $letterQuery->where(function($q) use ($user) {
-                $q->where('created_by', $user->id)
-                  ->orWhere('assigned_to', $user->id)
-                  ->orWhere('division', $user->division);
-            });
+            // Pimpinan bisa melihat semua surat dan disposisi dari semua staff
+            // Tidak ada filter khusus, bisa akses semua
         }
 
         // Gunakan conditional aggregation untuk menghitung semua statistik dalam satu query
@@ -61,10 +63,8 @@ class DashboardController extends Controller
         if ($user->isStaff()) {
             $dispositionQuery->where('to_user_id', $user->id);
         } elseif ($user->isPimpinan()) {
-            $dispositionQuery->where(function($q) use ($user) {
-                $q->where('from_user_id', $user->id)
-                  ->orWhere('to_user_id', $user->id);
-            });
+            // Pimpinan bisa melihat semua disposisi dari semua staff
+            // Tidak ada filter khusus, bisa akses semua
         }
         
         $pending_dispositions = $dispositionQuery->where('status', 'pending')->count();
@@ -90,11 +90,8 @@ class DashboardController extends Controller
                   ->orWhere('assigned_to', $user->id);
             });
         } elseif ($user->isPimpinan()) {
-            $query->where(function($q) use ($user) {
-                $q->where('created_by', $user->id)
-                  ->orWhere('assigned_to', $user->id)
-                  ->orWhere('division', $user->division);
-            });
+            // Pimpinan bisa melihat semua surat dari semua staff
+            // Tidak ada filter khusus, bisa akses semua
         }
 
         return $query->get();

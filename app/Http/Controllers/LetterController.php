@@ -219,6 +219,23 @@ class LetterController extends Controller
             ->with('success', 'Surat berhasil dihapus!');
     }
 
+    public function download(Letter $letter)
+    {
+        $this->authorize('view', $letter);
+        
+        if (!$letter->file_path) {
+            return back()->with('error', 'File lampiran tidak ditemukan!');
+        }
+
+        $filePath = storage_path('app/public/' . $letter->file_path);
+        
+        if (!file_exists($filePath)) {
+            return back()->with('error', 'File tidak ditemukan di server!');
+        }
+
+        return response()->download($filePath);
+    }
+
     private function generateLetterNumber($type, $division)
     {
         $prefix = $type === 'incoming' ? 'SM' : 'SK';

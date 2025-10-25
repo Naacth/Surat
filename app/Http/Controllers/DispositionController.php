@@ -91,16 +91,37 @@ class DispositionController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'letter_id' => 'required|exists:letters,id',
+            'letter_id' => 'nullable|exists:letters,id',
             'to_user_id' => 'required|exists:users,id',
             'note' => 'required|string',
             'priority' => 'required|in:low,medium,high,urgent',
-            'due_date' => 'required|date|after:today'
+            'due_date' => 'required|date|after:today',
+            'subject' => 'required_without:letter_id|string|max:255',
+            'content' => 'required_without:letter_id|string'
         ]);
 
         $data = $request->all();
         $data['from_user_id'] = auth()->id();
         $data['status'] = 'pending';
+
+        // Jika tidak ada letter_id, buat surat otomatis
+        if (!$request->letter_id) {
+            $letter = Letter::create([
+                'subject' => $request->subject,
+                'content' => $request->content,
+                'letter_type' => 'outgoing',
+                'letter_number' => $this->generateLetterNumber('outgoing', auth()->user()->division),
+                'created_by' => auth()->id(),
+                'assigned_to' => $request->to_user_id,
+                'status' => 'pending',
+                'priority' => $request->priority,
+                'division' => auth()->user()->division,
+                'company_id' => auth()->user()->company_id,
+                'date_sent' => now()
+            ]);
+            
+            $data['letter_id'] = $letter->id;
+        }
 
         $disposition = Disposition::create($data);
 
@@ -189,5 +210,20 @@ class DispositionController extends Controller
             'success' => true,
             'message' => 'Status disposisi berhasil diperbarui'
         ]);
+    }
+
+    private function generateLetterNumber($type, $division)
+    {
+        $prefix = $type === 'incoming' ? 'SM' : 'SK';
+        $year = date('Y');
+        $month = date('m');
+        
+        $count = Letter::where('letter_type', $type)
+            ->where('division', $division)
+            ->whereYear('created_at', $year)
+            ->whereMonth('created_at', $month)
+            ->count() + 1;
+        
+        return sprintf('%s/%s/%s/%s/%04d', strtoupper($division ?? 'GEN'), $prefix, $year, $month, $count);
     }
 }
