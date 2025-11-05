@@ -15,7 +15,12 @@ class SuperAdminController extends Controller
 {
     public function __construct()
     {
-        // Middleware ditangani di route web.php
+        $this->middleware(function ($request, $next) {
+            if (!auth()->check() || !auth()->user()->isSuperAdmin()) {
+                abort(403, 'Akses ditolak. Hanya Super Admin yang dapat mengakses.');
+            }
+            return $next($request);
+        });
     }
 
     public function dashboard()
@@ -60,6 +65,7 @@ class SuperAdminController extends Controller
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:8|confirmed',
             'role' => 'required|in:admin,pimpinan,staff',
+            'is_superadmin' => 'boolean',
             'division' => 'required|string|max:255',
             'position' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
@@ -73,6 +79,7 @@ class SuperAdminController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
+            'is_superadmin' => $request->role === 'admin' && $request->has('is_superadmin') ? true : false,
             'division' => $request->division,
             'position' => $request->position,
             'phone' => $request->phone,
@@ -100,6 +107,7 @@ class SuperAdminController extends Controller
             'email' => 'required|email|unique:users,email,' . $id,
             'password' => 'nullable|min:8|confirmed',
             'role' => 'required|in:admin,pimpinan,staff',
+            'is_superadmin' => 'boolean',
             'division' => 'required|string|max:255',
             'position' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
@@ -109,6 +117,7 @@ class SuperAdminController extends Controller
         ]);
 
         $data = $request->only(['name', 'email', 'role', 'division', 'position', 'phone', 'company_id']);
+        $data['is_superadmin'] = $request->role === 'admin' && $request->has('is_superadmin') ? true : false;
         $data['is_active'] = $request->has('is_active');
         $data['email_notifications'] = $request->has('email_notifications');
 

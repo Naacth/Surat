@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_superadmin',
         'division',
         'position',
         'phone',
@@ -53,6 +54,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'email_notifications' => 'boolean',
             'is_active' => 'boolean',
+            'is_superadmin' => 'boolean',
         ];
     }
 
@@ -89,6 +91,16 @@ class User extends Authenticatable
     public function isAdmin()
     {
         return $this->role === 'admin';
+    }
+
+    public function isSuperAdmin()
+    {
+        return $this->role === 'admin' && $this->is_superadmin === true;
+    }
+
+    public function isRegularAdmin()
+    {
+        return $this->role === 'admin' && $this->is_superadmin === false;
     }
 
     public function isPimpinan()

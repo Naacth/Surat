@@ -7,8 +7,9 @@
         <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-8 text-white">
             <div class="flex items-center justify-between">
                 <div>
-                    <a href="{{ route('leader.dashboard') }}" class="text-blue-100 hover:text-white mb-2 inline-block">
-                        <i class="fas fa-arrow-left mr-2"></i>Kembali ke Dashboard
+                    <a href="{{ route('leader.dashboard') }}" class="bg-white/30 hover:bg-white/40 text-white px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center font-medium border-2 border-white/50 mb-2 inline-block">
+                        <i class="fas fa-home mr-2"></i>
+                        Kembali ke Dashboard
                     </a>
                     <h1 class="text-3xl font-bold mb-2">Surat - {{ $staff->name }}</h1>
                     <p class="text-blue-100 text-lg">{{ $staff->division }} - {{ $staff->position }}</p>

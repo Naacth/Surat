@@ -350,13 +350,23 @@
                                         <p class="text-xs text-gray-500 dark:text-gray-400">{{ ucfirst(Auth::user()->role) }}</p>
                                     </div>
                                 </a>
-                                <form method="POST" action="{{ route('logout') }}">
+                                <form method="POST" action="{{ route('logout') }}" id="logout-form">
                                     @csrf
                                     <button type="submit" class="flex items-center space-x-2 text-sm text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-300 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
                                         <i class="fas fa-sign-out-alt"></i>
                                         <span class="hidden sm:block">Logout</span>
                                     </button>
                                 </form>
+                                <script>
+                                    // Fallback jika CSRF token expired
+                                    document.getElementById('logout-form')?.addEventListener('submit', function(e) {
+                                        // Jika form gagal, coba refresh halaman dan submit lagi
+                                        if (e.detail === false) {
+                                            e.preventDefault();
+                                            window.location.href = "{{ route('login') }}";
+                                        }
+                                    });
+                                </script>
                             </div>
                         </div>
                     </div>
@@ -452,12 +462,22 @@
                                     </div>
                                 </a>
                                 
-                                <!-- Tambahkan link Super Admin jika pengguna adalah admin -->
-                                @if(auth()->user()->role === 'admin')
+                                <!-- Link Super Admin hanya untuk superadmin -->
+                                @if(auth()->user()->isSuperAdmin())
                                 <a href="{{ route('superadmin.dashboard') }}" class="sidebar-link {{ request()->routeIs('superadmin.*') ? 'active' : '' }}">
                                     <div class="flex items-center">
                                         <i class="fas fa-crown"></i>
                                         <span>Super Admin Panel</span>
+                                    </div>
+                                </a>
+                                @endif
+                                
+                                <!-- Link Admin Dashboard untuk admin biasa -->
+                                @if(auth()->user()->isRegularAdmin())
+                                <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.*') ? 'active' : '' }}">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-user-shield"></i>
+                                        <span>Admin Panel</span>
                                     </div>
                                 </a>
                                 @endif

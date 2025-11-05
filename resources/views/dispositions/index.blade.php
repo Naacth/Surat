@@ -9,10 +9,19 @@
                 <h1 class="text-3xl font-bold text-gray-900">Disposisi</h1>
                 <p class="text-gray-600 mt-2">Kelola tugas dan disposisi surat</p>
             </div>
-            <a href="{{ route('dispositions.create') }}" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center">
-                <i class="fas fa-plus mr-2"></i>
-                Buat Disposisi
-            </a>
+            <div class="flex items-center space-x-3">
+                @php
+                    $dashboardRoute = auth()->user()->role === 'pimpinan' ? route('leader.dashboard') : route('dashboard');
+                @endphp
+                <a href="{{ $dashboardRoute }}" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-600 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all duration-200 flex items-center font-medium">
+                    <i class="fas fa-home mr-2"></i>
+                    Kembali ke Dashboard
+                </a>
+                <a href="{{ route('dispositions.create') }}" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center">
+                    <i class="fas fa-plus mr-2"></i>
+                    Buat Disposisi
+                </a>
+            </div>
         </div>
     </div>
 

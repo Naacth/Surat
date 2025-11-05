@@ -10,8 +10,14 @@
                     <h1 class="text-3xl font-bold mb-2">Semua Disposisi</h1>
                     <p class="text-green-100 text-lg">Dashboard Pimpinan - Akses Semua Disposisi dari Semua Staff</p>
                 </div>
-                <div class="hidden md:block">
-                    <i class="fas fa-share-alt text-6xl text-green-200"></i>
+                <div class="flex items-center space-x-3">
+                    <a href="{{ route('leader.dashboard') }}" class="bg-white/30 hover:bg-white/40 text-white px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center font-medium border-2 border-white/50">
+                        <i class="fas fa-home mr-2"></i>
+                        Kembali ke Dashboard
+                    </a>
+                    <div class="hidden md:block">
+                        <i class="fas fa-share-alt text-6xl text-green-200"></i>
+                    </div>
                 </div>
             </div>
         </div>

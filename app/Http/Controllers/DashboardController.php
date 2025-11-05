@@ -20,6 +20,16 @@ class DashboardController extends Controller
             return redirect()->route('leader.dashboard');
         }
         
+        // Redirect admin biasa ke dashboard admin
+        if ($user->isRegularAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+        
+        // Redirect superadmin ke dashboard superadmin
+        if ($user->isSuperAdmin()) {
+            return redirect()->route('superadmin.dashboard');
+        }
+        
         // Cache statistics untuk 5 menit untuk mengurangi beban database
         $cacheKey = "dashboard_stats_user_{$user->id}";
         $stats = Cache::remember($cacheKey, 300, function() use ($user) {

@@ -214,58 +214,68 @@
         </div>
     </div>
 
-    <!-- Staff List with Quick Access -->
+    <!-- Division List with Quick Access -->
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
         <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-6 flex items-center">
-            <i class="fas fa-users text-purple-500 mr-2"></i>
-            Daftar Staff - Akses Cepat Surat & Disposisi
+            <i class="fas fa-building text-purple-500 mr-2"></i>
+            Daftar Divisi - Akses Cepat Surat & Disposisi
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @forelse($staff_stats['staff_list'] ?? [] as $staff)
+            @forelse($staff_stats['division_list'] ?? [] as $division)
             <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700/50 dark:to-gray-800/50 rounded-xl p-5 border border-gray-200 dark:border-gray-600 hover:shadow-lg transition-all duration-300">
-                <!-- Staff Header -->
-                <div class="flex items-center mb-4">
-                    <div class="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mr-3">
-                        <span class="text-white font-bold text-lg">{{ substr($staff->name, 0, 1) }}</span>
-                    </div>
-                    <div class="flex-1">
-                        <h4 class="font-semibold text-gray-900 dark:text-white">{{ $staff->name }}</h4>
-                        <p class="text-xs text-gray-600 dark:text-gray-400">{{ $staff->division }}</p>
+                <!-- Division Header -->
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-building text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900 dark:text-white">{{ $division['division'] }}</h4>
+                            <p class="text-xs text-gray-600 dark:text-gray-400">
+                                <i class="fas fa-users mr-1"></i>{{ $division['staff_count'] }} Staff
+                            </p>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Statistics -->
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <div class="bg-white dark:bg-gray-700 rounded-lg p-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between mb-2">
                             <i class="fas fa-envelope text-blue-500 text-sm"></i>
-                            <span class="text-xs text-gray-500 dark:text-gray-400">Surat</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">Total Surat</span>
                         </div>
-                        <p class="text-xl font-bold text-gray-900 dark:text-white mt-1">{{ $staff->total_letters }}</p>
+                        <p class="text-xl font-bold text-gray-900 dark:text-white">{{ $division['total_letters'] }}</p>
                         <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            <span class="text-green-600">↓{{ $staff->incoming_letters }}</span>
-                            <span class="text-blue-600">↑{{ $staff->outgoing_letters }}</span>
+                            <span class="text-green-600 dark:text-green-400">
+                                <i class="fas fa-arrow-down mr-1"></i>{{ $division['incoming_letters'] }}
+                            </span>
+                            <span class="text-blue-600 dark:text-blue-400">
+                                <i class="fas fa-arrow-up mr-1"></i>{{ $division['outgoing_letters'] }}
+                            </span>
                         </div>
                     </div>
                     <div class="bg-white dark:bg-gray-700 rounded-lg p-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between mb-2">
                             <i class="fas fa-share-alt text-purple-500 text-sm"></i>
                             <span class="text-xs text-gray-500 dark:text-gray-400">Disposisi</span>
                         </div>
-                        <p class="text-xl font-bold text-gray-900 dark:text-white mt-1">{{ $staff->total_dispositions }}</p>
+                        <p class="text-xl font-bold text-gray-900 dark:text-white">{{ $division['total_dispositions'] }}</p>
                         <div class="text-xs mt-1">
-                            <span class="text-orange-600">Pending: {{ $staff->pending_dispositions }}</span>
+                            <span class="text-orange-600 dark:text-orange-400">
+                                <i class="fas fa-clock mr-1"></i>Pending: {{ $division['pending_dispositions'] }}
+                            </span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Action Buttons -->
                 <div class="flex gap-2">
-                    <a href="{{ route('leader.staff.letters', $staff->id) }}" 
+                    <a href="{{ route('leader.letters', ['division' => $division['division']]) }}" 
                        class="flex-1 bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors duration-200 text-center">
                         <i class="fas fa-file-alt mr-1"></i>Lihat Surat
                     </a>
-                    <a href="{{ route('leader.staff.dispositions', $staff->id) }}" 
+                    <a href="{{ route('leader.dispositions', ['division' => $division['division']]) }}" 
                        class="flex-1 bg-purple-500 hover:bg-purple-600 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors duration-200 text-center">
                         <i class="fas fa-share-alt mr-1"></i>Lihat Disposisi
                     </a>
@@ -273,8 +283,8 @@
             </div>
             @empty
             <div class="col-span-full text-center py-8">
-                <i class="fas fa-users text-gray-300 dark:text-gray-500 text-4xl mb-4"></i>
-                <p class="text-gray-500 dark:text-gray-400">Belum ada staff</p>
+                <i class="fas fa-building text-gray-300 dark:text-gray-500 text-4xl mb-4"></i>
+                <p class="text-gray-500 dark:text-gray-400">Belum ada divisi</p>
             </div>
             @endforelse
         </div>

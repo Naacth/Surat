@@ -19,6 +19,7 @@ class UserSeeder extends Seeder
             'email' => 'admin@demo.com',
             'password' => Hash::make('demo123'),
             'role' => 'admin',
+            'is_superadmin' => true, // Super Admin
             'division' => 'IT',
             'position' => 'System Administrator',
             'phone' => '+6281234567890',
@@ -30,6 +31,7 @@ class UserSeeder extends Seeder
             'email' => 'admin2@demo.com',
             'password' => Hash::make('demo123'),
             'role' => 'admin',
+            'is_superadmin' => false, // Admin Biasa
             'division' => 'IT',
             'position' => 'System Administrator',
             'phone' => '+6281234567891',

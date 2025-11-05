@@ -37,12 +37,22 @@
                     <div class="ml-3 relative">
                         <div class="flex items-center space-x-4">
                             <span class="text-gray-700">{{ auth()->user()->name }}</span>
-                            <form method="POST" action="{{ route('logout') }}" class="inline">
+                            <form method="POST" action="{{ route('logout') }}" class="inline" id="logout-form">
                                 @csrf
                                 <button type="submit" class="text-gray-500 hover:text-gray-700">
                                     <i class="fas fa-sign-out-alt"></i>
                                 </button>
                             </form>
+                            <script>
+                                // Fallback jika CSRF token expired
+                                document.getElementById('logout-form')?.addEventListener('submit', function(e) {
+                                    // Jika form gagal, coba refresh halaman dan submit lagi
+                                    if (e.detail === false) {
+                                        e.preventDefault();
+                                        window.location.href = "{{ route('login') }}";
+                                    }
+                                });
+                            </script>
                         </div>
                     </div>
                 </div>

@@ -68,7 +68,7 @@
             <div class="mt-6 p-4 bg-blue-50 rounded-lg">
                 <h3 class="text-sm font-medium text-blue-900 mb-2">Demo Credentials:</h3>
                 <div class="text-xs text-blue-700 space-y-1">
-                    <p><strong>Admin:</strong> admin@demo.com / demo123</p>
+                    <p><strong>Admin:</strong> admin2@demo.com / demo123</p>
                     <p><strong>Pimpinan:</strong> direktur@demo.com / demo123</p>
                     <p><strong>Staff:</strong> staff@demo.com / demo123</p>
                 </div>

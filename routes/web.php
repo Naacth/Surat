@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LetterController;
@@ -28,8 +30,12 @@ Route::middleware('guest')->group(function () {
 // Protected routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/logout', function () {
-        return redirect()->route('logout');
+    // Handle GET logout - langsung logout tanpa perlu CSRF (untuk menghindari 419 error)
+    Route::get('/logout', function (Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('login')->with('success', 'Anda telah berhasil logout.');
     });
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -67,8 +73,8 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Super Admin routes (admin role only)
-Route::middleware(['auth', 'role:admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+// Super Admin routes (hanya untuk superadmin)
+Route::middleware(['auth'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('dashboard');
     
     // User management routes
@@ -97,4 +103,26 @@ Route::middleware(['auth', 'role:admin'])->prefix('superadmin')->name('superadmi
     Route::get('/email/stats', [SuperAdminController::class, 'getEmailStats'])->name('email.stats');
     
     // WhatsApp routes removed
+});
+
+// Admin routes (untuk admin biasa, bukan superadmin)
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/data-aplikasi', [\App\Http\Controllers\AdminController::class, 'dataAplikasi'])->name('data-aplikasi');
+    Route::get('/data-master', [\App\Http\Controllers\AdminController::class, 'dataMaster'])->name('data-master');
+    
+    // Data Master Sub-menu
+    Route::prefix('data-master')->name('data-master.')->group(function () {
+        Route::get('/jenis-surat', [\App\Http\Controllers\AdminController::class, 'jenisSurat'])->name('jenis-surat');
+        Route::get('/data-perusahaan', [\App\Http\Controllers\AdminController::class, 'dataPerusahaan'])->name('data-perusahaan');
+        Route::get('/data-divisi', [\App\Http\Controllers\AdminController::class, 'dataDivisi'])->name('data-divisi');
+    });
+    
+    Route::get('/data-surat', [\App\Http\Controllers\AdminController::class, 'dataSurat'])->name('data-surat');
+    Route::get('/data-file', [\App\Http\Controllers\AdminController::class, 'dataFile'])->name('data-file');
+    Route::get('/data-laporan', [\App\Http\Controllers\AdminController::class, 'dataLaporan'])->name('data-laporan');
+    Route::get('/data-user', [\App\Http\Controllers\AdminController::class, 'dataUser'])->name('data-user');
+    Route::get('/data-user/{id}/edit', [\App\Http\Controllers\AdminController::class, 'editUser'])->name('data-user.edit');
+    Route::put('/data-user/{id}', [\App\Http\Controllers\AdminController::class, 'updateUser'])->name('data-user.update');
+    Route::get('/kelompok-akses-user', [\App\Http\Controllers\AdminController::class, 'kelompokAksesUser'])->name('kelompok-akses-user');
 });

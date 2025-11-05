@@ -5,8 +5,16 @@
 @section('content')
 <div class="animate-fade-in">
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900">Pengaturan Website</h1>
-        <p class="text-gray-600 mt-2">Konfigurasi nama situs dan notifikasi email</p>
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Pengaturan Website</h1>
+                <p class="text-gray-600 mt-2">Konfigurasi nama situs dan notifikasi email</p>
+            </div>
+            <a href="{{ route('superadmin.dashboard') }}" class="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-6 py-3 rounded-lg hover:from-purple-600 hover:to-pink-700 shadow-md hover:shadow-lg transition-all duration-200 flex items-center font-medium">
+                <i class="fas fa-home mr-2"></i>
+                Kembali ke Dashboard
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">

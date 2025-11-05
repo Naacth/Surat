@@ -80,27 +80,58 @@ class LeaderDashboardController extends Controller
 
     private function getStaffStatistics()
     {
-        // Ambil semua staff dengan statistik mereka
-        $staffList = User::where('role', 'staff')
+        // Ambil semua divisi yang memiliki staff aktif
+        $divisions = User::where('role', 'staff')
             ->where('is_active', true)
-            ->withCount([
-                'createdLetters as total_letters',
-                'createdLetters as incoming_letters' => function($q) {
-                    $q->where('letter_type', 'incoming');
-                },
-                'createdLetters as outgoing_letters' => function($q) {
-                    $q->where('letter_type', 'outgoing');
-                },
-                'dispositionsTo as total_dispositions',
-                'dispositionsTo as pending_dispositions' => function($q) {
-                    $q->where('status', 'pending');
-                }
-            ])
-            ->orderBy('division')
-            ->get();
+            ->whereNotNull('division')
+            ->distinct()
+            ->pluck('division')
+            ->sort()
+            ->values();
+
+        $divisionStats = [];
+
+        foreach ($divisions as $division) {
+            // Hitung jumlah staff di divisi ini
+            $staffCount = User::where('role', 'staff')
+                ->where('is_active', true)
+                ->where('division', $division)
+                ->count();
+
+            // Hitung statistik surat untuk divisi ini
+            $letterStats = Letter::whereHas('creator', function($q) use ($division) {
+                    $q->where('division', $division);
+                })
+                ->selectRaw('
+                    COUNT(*) as total_letters,
+                    SUM(CASE WHEN `letter_type` = "incoming" THEN 1 ELSE 0 END) as incoming_letters,
+                    SUM(CASE WHEN `letter_type` = "outgoing" THEN 1 ELSE 0 END) as outgoing_letters
+                ')
+                ->first();
+
+            // Hitung statistik disposisi untuk divisi ini
+            $dispositionStats = Disposition::whereHas('toUser', function($q) use ($division) {
+                    $q->where('division', $division);
+                })
+                ->selectRaw('
+                    COUNT(*) as total_dispositions,
+                    SUM(CASE WHEN `status` = "pending" THEN 1 ELSE 0 END) as pending_dispositions
+                ')
+                ->first();
+
+            $divisionStats[] = [
+                'division' => $division,
+                'staff_count' => $staffCount,
+                'total_letters' => $letterStats->total_letters ?? 0,
+                'incoming_letters' => $letterStats->incoming_letters ?? 0,
+                'outgoing_letters' => $letterStats->outgoing_letters ?? 0,
+                'total_dispositions' => $dispositionStats->total_dispositions ?? 0,
+                'pending_dispositions' => $dispositionStats->pending_dispositions ?? 0,
+            ];
+        }
 
         return [
-            'staff_list' => $staffList
+            'division_list' => $divisionStats
         ];
     }
 

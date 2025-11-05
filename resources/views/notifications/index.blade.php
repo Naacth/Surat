@@ -4,13 +4,22 @@
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 mt-8 animate-fade-in">
     <div class="mb-6 flex items-center justify-between">
         <h1 class="text-2xl font-bold text-gray-900">Pemberitahuan</h1>
-        <form method="POST" action="{{ route('notifications.read-all') }}">
-            @csrf
-            @method('PATCH')
-            <button class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-800 transition">
-                <i class="fas fa-check-double mr-2"></i> Tandai semua telah dibaca
-            </button>
-        </form>
+        <div class="flex items-center space-x-3">
+            @php
+                $dashboardRoute = auth()->user()->role === 'pimpinan' ? route('leader.dashboard') : route('dashboard');
+            @endphp
+            <a href="{{ $dashboardRoute }}" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-lg hover:from-blue-600 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all duration-200 flex items-center font-medium">
+                <i class="fas fa-home mr-2"></i>
+                Kembali ke Dashboard
+            </a>
+            <form method="POST" action="{{ route('notifications.read-all') }}">
+                @csrf
+                @method('PATCH')
+                <button class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-800 transition">
+                    <i class="fas fa-check-double mr-2"></i> Tandai semua telah dibaca
+                </button>
+            </form>
+        </div>
     </div>
 
     <div class="bg-white rounded-xl shadow border border-gray-200 divide-y">
