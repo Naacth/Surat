@@ -31,22 +31,57 @@ class DivisionStaffSeeder extends Seeder
             'IT/Media Kreatif' => ['Staff IT', 'Staff Developer', 'Staff Designer', 'Staff Media', 'Staff Digital']
         ];
 
-        $namePatterns = [
-            'Personalia/HR' => ['HR', 'Personalia', 'Rekrutmen', 'Training', 'Payroll'],
-            'Keuangan/Akuntansi' => ['Keuangan', 'Akuntansi', 'Billing', 'Treasury', 'Budget'],
-            'Perpajakan' => ['Pajak', 'Tax', 'Compliance', 'Planning', 'Reporting'],
-            'Operasional' => ['Operasional', 'Produksi', 'Quality', 'Maintenance', 'Warehouse'],
-            'Pengadaan' => ['Pengadaan', 'Procurement', 'Purchasing', 'Vendor', 'Inventory'],
-            'IT/Media Kreatif' => ['IT', 'Developer', 'Designer', 'Media', 'Digital']
+        $names = [
+            'Personalia/HR' => [
+                'Ahmad Rizki',
+                'Siti Nurhaliza',
+                'Budi Santoso',
+                'Dewi Lestari',
+                'Eko Prasetyo'
+            ],
+            'Keuangan/Akuntansi' => [
+                'Fajar Wijaya',
+                'Gita Permata',
+                'Hadi Kurniawan',
+                'Indah Sari',
+                'Joko Widodo'
+            ],
+            'Perpajakan' => [
+                'Kartika Dewi',
+                'Lukman Hakim',
+                'Maya Sari',
+                'Nur Hidayat',
+                'Oktavia Putri'
+            ],
+            'Operasional' => [
+                'Pandu Wijaya',
+                'Qori Sandria',
+                'Rizki Pratama',
+                'Sari Indah',
+                'Teguh Santoso'
+            ],
+            'Pengadaan' => [
+                'Udin Sedunia',
+                'Vina Panduwinata',
+                'Wahyu Kurniawan',
+                'Xena Putri',
+                'Yoga Pratama'
+            ],
+            'IT/Media Kreatif' => [
+                'Zaki Kurniawan',
+                'Ade Irma',
+                'Bayu Anggara',
+                'Citra Dewi',
+                'Dedi Kurnia'
+            ]
         ];
 
         $emailCounter = 1;
 
         foreach ($divisions as $division) {
             for ($i = 1; $i <= 5; $i++) {
-                $namePattern = $namePatterns[$division][$i - 1];
-                $name = "Staff {$namePattern} {$i}";
-                $email = strtolower(str_replace(['/', ' '], ['', ''], $division)) . "{$i}@demo.com";
+                $name = $names[$division][$i - 1];
+                $email = strtolower(str_replace(['/', ' '], ['', ''], $division)) . "staff{$i}@demo.com";
                 
                 // Check if user already exists
                 $existingUser = User::where('email', $email)->first();
