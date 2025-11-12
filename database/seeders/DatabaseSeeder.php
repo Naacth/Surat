@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             DivisionStaffSeeder::class,
             LetterSeeder::class,
             DispositionSeeder::class,
+            StaffLettersSeeder::class, // Seeder untuk surat dan disposisi per staff
             NotificationSeeder::class,
         ]);
     }

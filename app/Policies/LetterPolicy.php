@@ -19,11 +19,9 @@ class LetterPolicy
             return true;
         }
 
-        // Pimpinan can view letters in their division or assigned to them
+        // Pimpinan can view all letters from all divisions
         if ($user->isPimpinan()) {
-            return $letter->created_by === $user->id 
-                || $letter->assigned_to === $user->id 
-                || $letter->division === $user->division;
+            return true;
         }
 
         // Staff can view letters they created or are assigned to
@@ -46,8 +44,22 @@ class LetterPolicy
             return true;
         }
 
-        // Users can update letters they created
-        return $letter->created_by === $user->id;
+        // Direktur can update all letters
+        if ($user->isDirektur()) {
+            return true;
+        }
+
+        // Pimpinan can update all letters from all divisions
+        if ($user->isPimpinan()) {
+            return true;
+        }
+
+        // Staff can update letters they created or are assigned to
+        if ($user->isStaff()) {
+            return $letter->created_by === $user->id || $letter->assigned_to === $user->id;
+        }
+
+        return false;
     }
 
     public function delete(User $user, Letter $letter)
@@ -57,7 +69,21 @@ class LetterPolicy
             return true;
         }
 
-        // Users can delete letters they created
-        return $letter->created_by === $user->id;
+        // Direktur can delete all letters
+        if ($user->isDirektur()) {
+            return true;
+        }
+
+        // Pimpinan can delete all letters from all divisions
+        if ($user->isPimpinan()) {
+            return true;
+        }
+
+        // Staff can delete letters they created
+        if ($user->isStaff()) {
+            return $letter->created_by === $user->id;
+        }
+
+        return false;
     }
 }
