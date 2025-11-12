@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Super Admin Panel') - {{ \App\Models\Setting::get('site_name', 'Sistem Manajemen Surat') }}</title>
+    @php
+        $company = \App\Models\Company::where('is_active', true)->first();
+        $faviconUrl = $company && $company->logo_path 
+            ? asset('storage/' . $company->logo_path) . '?v=' . ($company->updated_at ? $company->updated_at->timestamp : time())
+            : asset('favicon.ico');
+    @endphp
+    <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>

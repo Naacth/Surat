@@ -10,6 +10,7 @@ use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -130,6 +131,63 @@ class AdminController extends Controller
     {
         $companies = Company::orderBy('name')->paginate(10);
         return view('admin.data-master.data-perusahaan', compact('companies'));
+    }
+
+    // Edit Perusahaan
+    public function editCompany($id)
+    {
+        $company = Company::findOrFail($id);
+        return view('admin.data-master.edit-perusahaan', compact('company'));
+    }
+
+    // Update Perusahaan
+    public function updateCompany(Request $request, $id)
+    {
+        $company = Company::findOrFail($id);
+        
+        try {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            ], [
+                'name.required' => 'Nama perusahaan wajib diisi.',
+                'name.max' => 'Nama perusahaan maksimal 255 karakter.',
+                'logo.image' => 'File yang diupload harus berupa gambar.',
+                'logo.mimes' => 'Format gambar yang diizinkan: JPEG, PNG, JPG, GIF, WEBP.',
+                'logo.max' => 'Ukuran gambar maksimal 2MB.',
+            ]);
+
+            $data = [
+                'name' => $request->name,
+            ];
+
+            if ($request->hasFile('logo')) {
+                $file = $request->file('logo');
+                
+                // Validasi tambahan
+                if (!$file->isValid()) {
+                    return back()->withErrors(['logo' => 'File yang diupload tidak valid.'])->withInput();
+                }
+
+                // Hapus logo lama jika ada
+                if ($company->logo_path && Storage::disk('public')->exists($company->logo_path)) {
+                    Storage::disk('public')->delete($company->logo_path);
+                }
+                
+                // Simpan logo baru
+                $logoPath = $file->store('company-logos', 'public');
+                $data['logo_path'] = $logoPath;
+            }
+
+            $company->update($data);
+
+            return redirect()->route('admin.data-master.data-perusahaan')->with('success', 'Perusahaan berhasil diupdate');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            \Log::error('Error updating company: ' . $e->getMessage());
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat mengupdate perusahaan: ' . $e->getMessage()])->withInput();
+        }
     }
 
     // Data Divisi

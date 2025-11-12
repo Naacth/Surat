@@ -115,6 +115,8 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::prefix('data-master')->name('data-master.')->group(function () {
         Route::get('/jenis-surat', [\App\Http\Controllers\AdminController::class, 'jenisSurat'])->name('jenis-surat');
         Route::get('/data-perusahaan', [\App\Http\Controllers\AdminController::class, 'dataPerusahaan'])->name('data-perusahaan');
+        Route::get('/data-perusahaan/{id}/edit', [\App\Http\Controllers\AdminController::class, 'editCompany'])->name('data-perusahaan.edit');
+        Route::put('/data-perusahaan/{id}', [\App\Http\Controllers\AdminController::class, 'updateCompany'])->name('data-perusahaan.update');
         Route::get('/data-divisi', [\App\Http\Controllers\AdminController::class, 'dataDivisi'])->name('data-divisi');
     });
     

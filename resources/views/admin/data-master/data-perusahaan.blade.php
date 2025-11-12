@@ -4,6 +4,45 @@
 
 @section('content')
 <div class="animate-fade-in">
+    @if(session('success'))
+        <div class="mb-6 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-4 py-3 rounded-lg flex items-start animate-fade-in">
+            <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+            <div>{{ session('success') }}</div>
+        </div>
+        <script>
+            // Update favicon setelah logo perusahaan diupdate
+            setTimeout(function() {
+                @php
+                    $company = \App\Models\Company::where('is_active', true)->first();
+                    $faviconUrl = $company && $company->logo_path 
+                        ? asset('storage/' . $company->logo_path) . '?v=' . time()
+                        : asset('favicon.ico');
+                @endphp
+                var faviconUrl = '{{ $faviconUrl }}';
+                
+                // Update semua favicon links
+                var links = document.querySelectorAll("link[rel*='icon']");
+                links.forEach(function(link) {
+                    link.href = faviconUrl;
+                });
+                
+                // Jika tidak ada favicon, buat baru
+                if (links.length === 0) {
+                    var newLink = document.createElement('link');
+                    newLink.type = 'image/png';
+                    newLink.rel = 'shortcut icon';
+                    newLink.href = faviconUrl;
+                    document.getElementsByTagName('head')[0].appendChild(newLink);
+                }
+            }, 500);
+        </script>
+    @endif
+    @if(session('error'))
+        <div class="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-lg flex items-start animate-fade-in">
+            <i class="fas fa-exclamation-circle mr-2 mt-0.5"></i>
+            <div>{{ session('error') }}</div>
+        </div>
+    @endif
     <!-- Header -->
     <div class="mb-8">
         <div class="flex items-center justify-between">
@@ -42,6 +81,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Email</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Telepon</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -73,10 +113,17 @@
                                 {{ $company->is_active ? 'Aktif' : 'Tidak Aktif' }}
                             </span>
                         </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <a href="{{ route('admin.data-master.data-perusahaan.edit', $company->id) }}" 
+                               class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg shadow-sm hover:shadow-md transition-all duration-200">
+                                <i class="fas fa-edit mr-2"></i>
+                                Edit
+                            </a>
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-12 text-center">
+                        <td colspan="7" class="px-6 py-12 text-center">
                             <i class="fas fa-building text-gray-300 dark:text-gray-500 text-4xl mb-4"></i>
                             <p class="text-gray-500 dark:text-gray-400">Belum ada perusahaan</p>
                         </td>

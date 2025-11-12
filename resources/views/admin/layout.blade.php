@@ -7,6 +7,15 @@
     <title>@yield('title', 'Admin Panel') - {{ \App\Models\Setting::get('site_name', 'Sistem Manajemen Surat') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    @php
+        $company = Auth::user()?->company ?? \App\Models\Company::where('is_active', true)->first();
+        $faviconUrl = $company && $company->logo_path 
+            ? asset('storage/' . $company->logo_path) . '?v=' . ($company->updated_at ? $company->updated_at->timestamp : time())
+            : asset('favicon.ico');
+    @endphp
+    <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
 </head>
 <body class="font-sans antialiased bg-gray-50 dark:bg-gray-900">
     <div class="min-h-screen bg-gray-50 dark:bg-gray-900">

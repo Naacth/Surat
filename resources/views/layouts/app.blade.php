@@ -7,6 +7,17 @@
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
+    <!-- Favicon from Company Logo -->
+    @php
+        $company = auth()->user()?->company ?? \App\Models\Company::where('is_active', true)->first();
+        $faviconUrl = $company && $company->logo_path 
+            ? asset('storage/' . $company->logo_path) . '?v=' . ($company->updated_at ? $company->updated_at->timestamp : time())
+            : asset('favicon.ico');
+    @endphp
+    <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
