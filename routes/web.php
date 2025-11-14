@@ -68,6 +68,7 @@ Route::middleware('auth')->group(function () {
     // Chat routes
     Route::get('/chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
     Route::get('/chat/{userId}', [\App\Http\Controllers\ChatController::class, 'chatWith'])->name('chat.with');
+    Route::get('/chat/{chatId}/message/{messageId}', [\App\Http\Controllers\ChatController::class, 'chatWithMessage'])->name('chat.with-message');
     Route::post('/api/chat/update-last-seen', [\App\Http\Controllers\ChatController::class, 'updateLastSeen'])->name('chat.update-last-seen');
     Route::get('/api/chat/chats', [\App\Http\Controllers\ChatController::class, 'getChats'])->name('chat.get-chats');
     Route::get('/api/chat/{chatId}/messages', [\App\Http\Controllers\ChatController::class, 'getMessages'])->name('chat.get-messages');

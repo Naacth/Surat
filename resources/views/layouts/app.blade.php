@@ -295,11 +295,13 @@
                                                              :class="{
                                                                  'bg-green-100 text-green-600': notification.type === 'disposition',
                                                                  'bg-blue-100 text-blue-600': notification.type === 'letter',
+                                                                 'bg-purple-100 text-purple-600': notification.type === 'chat',
                                                                  'bg-gray-100 text-gray-600': notification.type === 'system'
                                                              }">
                                                             <i :class="{
                                                                 'fa-share-alt': notification.type === 'disposition',
                                                                 'fa-envelope-open-text': notification.type === 'letter',
+                                                                'fa-comments': notification.type === 'chat',
                                                                 'fa-bell': notification.type === 'system'
                                                             }" class="fas text-sm"></i>
                                                         </div>
@@ -329,9 +331,10 @@
                                                                       :class="{
                                                                           'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300': notification.type === 'disposition',
                                                                           'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300': notification.type === 'letter',
+                                                                          'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300': notification.type === 'chat',
                                                                           'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300': notification.type === 'system'
                                                                       }"
-                                                                      x-text="notification.type"></span>
+                                                                      x-text="notification.type === 'chat' ? 'Pesan' : notification.type"></span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -661,13 +664,15 @@
                 markAsReadAndNavigate(notification) {
                     this.markAsRead(notification);
                     this.open = false;
-                    
+
                     // Navigate to relevant page
                     setTimeout(() => {
                         if (notification.type === 'letter') {
                             window.location.href = `/letters/${notification.data?.id || ''}`;
                         } else if (notification.type === 'disposition') {
                             window.location.href = `/dispositions/${notification.data?.id || ''}`;
+                        } else if (notification.type === 'chat') {
+                            window.location.href = `/chat/${notification.data?.chat_id || ''}/message/${notification.data?.message_id || ''}`;
                         } else {
                             window.location.href = '/dashboard';
                         }

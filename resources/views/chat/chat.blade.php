@@ -89,7 +89,7 @@
             <!-- Messages Container -->
             <div id="messagesContainer" class="flex-1 overflow-y-auto p-6 space-y-4" style="max-height: calc(600px - 80px);">
                 @foreach($messages as $message)
-                <div class="flex {{ $message->sender_id == Auth::id() ? 'justify-end' : 'justify-start' }}">
+                <div class="flex {{ $message->sender_id == Auth::id() ? 'justify-end' : 'justify-start' }}" data-message-id="{{ $message->id }}">
                     <div class="flex items-start space-x-2 max-w-[70%]">
                         @if($message->sender_id != Auth::id())
                         <div class="h-8 w-8 rounded-full overflow-hidden bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
@@ -138,6 +138,7 @@
 <script>
 const chatId = {{ $chat->id }};
 const currentUserId = {{ Auth::id() }};
+const initialMessageId = {{ $messageId ?? 'null' }};
 
 // Auto scroll to bottom
 function scrollToBottom() {
@@ -145,16 +146,36 @@ function scrollToBottom() {
     container.scrollTop = container.scrollHeight;
 }
 
-scrollToBottom();
+// Scroll to specific message
+function scrollToMessage(messageId) {
+    const messageElement = document.querySelector(`[data-message-id="${messageId}"]`);
+    if (messageElement) {
+        messageElement.classList.add('bg-yellow-100', 'dark:bg-yellow-900/50'); // Highlight the message
+        messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Remove highlight after 2 seconds
+        setTimeout(() => {
+            messageElement.classList.remove('bg-yellow-100', 'dark:bg-yellow-900/50');
+        }, 2000);
+    }
+}
+
+// Initial scroll
+if (initialMessageId) {
+    // Give some time for messages to load, then scroll to specific message
+    setTimeout(() => scrollToMessage(initialMessageId), 500);
+} else {
+    scrollToBottom();
+}
 
 // Send message
 document.getElementById('messageForm')?.addEventListener('submit', async function(e) {
     e.preventDefault();
     const input = document.getElementById('messageInput');
     const message = input.value.trim();
-    
+
     if (!message) return;
-    
+
     try {
         const response = await fetch(`/api/chat/${chatId}/send`, {
             method: 'POST',
@@ -164,7 +185,7 @@ document.getElementById('messageForm')?.addEventListener('submit', async functio
             },
             body: JSON.stringify({ message: message })
         });
-        
+
         const data = await response.json();
         if (data.success) {
             input.value = '';
@@ -186,7 +207,7 @@ async function loadMessages() {
         container.innerHTML = messages.map(msg => {
             const isOwn = msg.sender_id == currentUserId;
             return `
-                <div class="flex ${isOwn ? 'justify-end' : 'justify-start'}">
+                <div class="flex ${isOwn ? 'justify-end' : 'justify-start'}" data-message-id="${msg.id}">
                     <div class="flex items-start space-x-2 max-w-[70%]">
                         ${!isOwn ? `
                         <div class="h-8 w-8 rounded-full overflow-hidden bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0">
@@ -226,6 +247,41 @@ setInterval(() => {
 
 // Poll for new messages every 2 seconds
 setInterval(loadMessages, 2000);
+
+// Check for new notifications
+function checkNewNotifications() {
+    // Call the notifications dropdown update function if exists
+    if (window.Alpine && document.querySelector('[x-data]')) {
+        // Find the notifications component and update it
+        const notificationComponents = document.querySelectorAll('[x-data*="notifications"]');
+        notificationComponents.forEach(el => {
+            if (el.__x && el.__x.$data && typeof el.__x.$data.loadNotifications === 'function') {
+                el.__x.$data.loadNotifications();
+            }
+        });
+    }
+    // Alternative: manually fetch and update notification count
+    else {
+        fetch('/api/notifications')
+            .then(response => response.json())
+            .then(data => {
+                // Update notification count in navbar if exists
+                const notificationBadge = document.querySelector('[x-data] [x-text*="notificationCount"]');
+                if (notificationBadge) {
+                    const unreadCount = data.notifications.filter(n => !n.read_at).length;
+                    // Update the text content
+                    const parentComponent = notificationBadge.closest('[x-data]');
+                    if (parentComponent && parentComponent.__x) {
+                        parentComponent.__x.$data.unreadCount = unreadCount;
+                    }
+                }
+            })
+            .catch(error => console.error('Error fetching notifications:', error));
+    }
+}
+
+// Check for new notifications periodically
+setInterval(checkNewNotifications, 5000); // Check every 5 seconds
 
 // Search users
 document.getElementById('searchUsers')?.addEventListener('input', function(e) {

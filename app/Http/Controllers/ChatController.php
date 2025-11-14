@@ -126,7 +126,8 @@ class ChatController extends Controller
             [
                 'chat_id' => $chatId,
                 'message_id' => $message->id,
-                'sender_id' => $currentUserId
+                'sender_id' => $currentUserId,
+                'sender_name' => $sender->name
             ]
         );
 
@@ -134,6 +135,51 @@ class ChatController extends Controller
             'success' => true,
             'message' => $message->load('sender:id,name,avatar_path')
         ]);
+    }
+
+    // Chat dengan pesan tertentu
+    public function chatWithMessage($chatId, $messageId = null)
+    {
+        $currentUserId = Auth::id();
+
+        $chat = Chat::with(['user1', 'user2'])->findOrFail($chatId);
+
+        // Verify user is part of this chat
+        if ($chat->user1_id != $currentUserId && $chat->user2_id != $currentUserId) {
+            return redirect()->route('chat.index')->with('error', 'Unauthorized access to this chat');
+        }
+
+        $otherUser = $chat->getOtherUser($currentUserId);
+
+        if ($messageId) {
+            // Ambil pesan spesifik
+            $message = Message::findOrFail($messageId);
+
+            // Pastikan pesan ini bagian dari chat ini
+            if ($message->chat_id !== $chatId) {
+                return redirect()->route('chat.index')->with('error', 'Pesan tidak ditemukan dalam chat ini');
+            }
+        }
+
+        $messages = $chat->messages()->with('sender:id,name,avatar_path')->orderBy('created_at', 'asc')->get();
+
+        // Mark messages as read
+        Message::where('chat_id', $chat->id)
+            ->where('sender_id', '!=', $currentUserId)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        $users = User::where('id', '!=', $currentUserId)
+            ->where('is_active', true)
+            ->select('id', 'name', 'email', 'avatar_path', 'division', 'role', 'last_seen')
+            ->orderBy('name')
+            ->get()
+            ->map(function($user) {
+                $user->is_online = $user->isOnline();
+                return $user;
+            });
+
+        return view('chat.chat', compact('chat', 'otherUser', 'messages', 'users', 'messageId'));
     }
 
     // Get all chats for current user

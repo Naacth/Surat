@@ -24,7 +24,7 @@
 
     <div class="bg-white rounded-xl shadow border border-gray-200 divide-y">
         @forelse($notifications as $n)
-        <a href="/{{ $n->type === 'letter' ? 'letters' : 'dispositions' }}/{{ data_get($n->data,'id') }}" 
+        <a href="{{ $n->type === 'letter' ? '/letters/' . data_get($n->data,'id') : ($n->type === 'disposition' ? '/dispositions/' . data_get($n->data,'id') : ($n->type === 'chat' ? '/chat/' . data_get($n->data,'chat_id') . '/message/' . data_get($n->data,'message_id') : '#')) }}"
            class="block p-4 hover:bg-gray-50 transition {{ $n->read_at ? '' : 'bg-blue-50/50' }}">
             <div class="flex items-start space-x-3">
                 @php($thumb = data_get($n->data,'thumbnail_url'))
@@ -34,7 +34,7 @@
                     </div>
                 @else
                     <div class="h-10 w-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center flex-shrink-0">
-                        <i class="fas {{ $n->type === 'disposition' ? 'fa-share-alt' : ($n->type === 'letter' ? 'fa-envelope-open-text' : 'fa-bell') }} text-base"></i>
+                        <i class="fas {{ $n->type === 'disposition' ? 'fa-share-alt' : ($n->type === 'letter' ? 'fa-envelope-open-text' : ($n->type === 'chat' ? 'fa-comments' : 'fa-bell')) }} text-base"></i>
                     </div>
                 @endif
 
@@ -42,10 +42,11 @@
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-semibold text-gray-900 truncate">{{ $n->title }}</p>
                         <span class="text-[11px] px-2 py-0.5 rounded-full capitalize
-                            {{ $n->type === 'disposition' ? 'bg-green-100 text-green-700' : 
-                               ($n->type === 'letter' ? 'bg-indigo-100 text-indigo-700' : 
-                               'bg-gray-100 text-gray-700') }}">
-                            {{ $n->type }}
+                            {{ $n->type === 'disposition' ? 'bg-green-100 text-green-700' :
+                               ($n->type === 'letter' ? 'bg-indigo-100 text-indigo-700' :
+                               ($n->type === 'chat' ? 'bg-purple-100 text-purple-700' :
+                               'bg-gray-100 text-gray-700')) }}">
+                            {{ $n->type === 'chat' ? 'Pesan' : $n->type }}
                         </span>
                     </div>
                     <p class="text-sm text-gray-600 mt-1">{{ $n->message }}</p>
