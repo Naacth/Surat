@@ -73,6 +73,13 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
+        // Mark related notifications as read
+        \App\Models\Notification::where('user_id', $currentUserId)
+            ->where('type', 'chat')
+            ->where('data->chat_id', $chatId)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
         $messages = $chat->messages()->with('sender:id,name,avatar_path')->get();
 
         return response()->json($messages);
@@ -104,6 +111,24 @@ class ChatController extends Controller
 
         // Update user last_seen
         Auth::user()->update(['last_seen' => now()]);
+
+        // Create notification for the recipient
+        $recipientId = ($chat->user1_id == $currentUserId) ? $chat->user2_id : $chat->user1_id;
+        $sender = User::find($currentUserId);
+
+        // Create a notification for the recipient
+        $notificationService = new \App\Services\NotificationService();
+        $notificationService::send(
+            $recipientId,
+            'chat',
+            'Pesan Baru dari ' . $sender->name,
+            $request->message,
+            [
+                'chat_id' => $chatId,
+                'message_id' => $message->id,
+                'sender_id' => $currentUserId
+            ]
+        );
 
         return response()->json([
             'success' => true,

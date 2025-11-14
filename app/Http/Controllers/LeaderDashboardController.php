@@ -259,13 +259,13 @@ class LeaderDashboardController extends Controller
     public function getStaffLetters($staffId)
     {
         $user = Auth::user();
-        
+
         if (!$user->isPimpinan()) {
             abort(403, 'Akses ditolak.');
         }
 
         $staff = User::where('role', 'staff')->findOrFail($staffId);
-        
+
         $letters = Letter::with(['creator:id,name', 'assignee:id,name'])
             ->where(function($q) use ($staffId) {
                 $q->where('created_by', $staffId)
@@ -280,13 +280,13 @@ class LeaderDashboardController extends Controller
     public function getStaffDispositions($staffId)
     {
         $user = Auth::user();
-        
+
         if (!$user->isPimpinan()) {
             abort(403, 'Akses ditolak.');
         }
 
         $staff = User::where('role', 'staff')->findOrFail($staffId);
-        
+
         $dispositions = Disposition::with([
             'letter:id,subject,letter_type',
             'fromUser:id,name,division',
