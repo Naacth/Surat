@@ -11,7 +11,12 @@ class Company extends Model
 
     protected $fillable = [
         'name',
+        'address',
+        'email',
+        'phone',
         'logo_path',
+        'signature_path',
+        'stamp_path',
         'is_active',
     ];
 

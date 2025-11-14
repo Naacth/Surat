@@ -73,6 +73,39 @@
         </a>
     </div>
 
+    <!-- Filter Surat Berdasarkan Tanggal Pengiriman (untuk Staff) -->
+    @if(Auth::user()->isStaff())
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
+            <i class="fas fa-filter text-blue-500 mr-2"></i>
+            Filter Surat Berdasarkan Tanggal Pengiriman
+        </h3>
+        <form method="GET" action="{{ route('letters.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tipe Surat</label>
+                <select name="type" class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white">
+                    <option value="incoming">Surat Masuk</option>
+                    <option value="outgoing">Surat Keluar</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Dari Tanggal</label>
+                <input type="date" name="date_from" value="{{ request('date_from') }}" class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Sampai Tanggal</label>
+                <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center justify-center">
+                    <i class="fas fa-search mr-2"></i>
+                    Filter
+                </button>
+            </div>
+        </form>
+    </div>
+    @endif
+
     <!-- Quick Actions & Recent Activity -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         <!-- Quick Actions -->
@@ -121,6 +154,28 @@
                         <p class="text-sm text-gray-600 dark:text-gray-300">Lihat surat keluar</p>
                     </div>
                 </a>
+
+                @if(Auth::user()->isStaff())
+                <a href="{{ route('staff.data-laporan-divisi') }}" class="flex items-center p-4 bg-indigo-50 dark:bg-gray-700 rounded-lg hover:bg-indigo-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-indigo-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-chart-bar text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Laporan Divisi</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Statistik divisi</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('staff.arsip-surat') }}" class="flex items-center p-4 bg-amber-50 dark:bg-gray-700 rounded-lg hover:bg-amber-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-amber-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-archive text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Arsip Surat</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Arsip perbulan</p>
+                    </div>
+                </a>
+                @endif
             </div>
         </div>
 

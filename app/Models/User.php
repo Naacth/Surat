@@ -29,7 +29,8 @@ class User extends Authenticatable
         'phone',
         'email_notifications',
         'avatar_path',
-        'is_active'
+        'is_active',
+        'last_seen'
     ];
 
     /**
@@ -55,6 +56,7 @@ class User extends Authenticatable
             'email_notifications' => 'boolean',
             'is_active' => 'boolean',
             'is_superadmin' => 'boolean',
+            'last_seen' => 'datetime',
         ];
     }
 
@@ -126,5 +128,35 @@ class User extends Authenticatable
     public function isPenanggungJawab()
     {
         return $this->role === 'pimpinan' && $this->position === 'Penanggung Jawab';
+    }
+
+    public function chatsAsUser1()
+    {
+        return $this->hasMany(\App\Models\Chat::class, 'user1_id');
+    }
+
+    public function chatsAsUser2()
+    {
+        return $this->hasMany(\App\Models\Chat::class, 'user2_id');
+    }
+
+    public function allChats()
+    {
+        return \App\Models\Chat::where('user1_id', $this->id)
+            ->orWhere('user2_id', $this->id)
+            ->orderBy('last_message_at', 'desc');
+    }
+
+    public function sentMessages()
+    {
+        return $this->hasMany(\App\Models\Message::class, 'sender_id');
+    }
+
+    public function isOnline()
+    {
+        if (!$this->last_seen) {
+            return false;
+        }
+        return $this->last_seen->gt(now()->subMinutes(5));
     }
 }

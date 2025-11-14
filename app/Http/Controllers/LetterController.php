@@ -75,9 +75,31 @@ class LetterController extends Controller
             $query->whereDate($column, '<=', $request->get('date_to'));
         }
 
-        $letters = $query->orderBy('created_at', 'desc')->paginate(15);
+        // Filter berdasarkan bulan (arsip per bulan)
+        if ($request->filled('month')) {
+            $query->whereMonth('created_at', date('m', strtotime($request->get('month') . '-01')))
+                  ->whereYear('created_at', date('Y', strtotime($request->get('month') . '-01')));
+        }
 
-        return view('letters.index', compact('letters', 'type'));
+        // Filter berdasarkan tahun
+        if ($request->filled('year')) {
+            $query->whereYear('created_at', $request->get('year'));
+        }
+
+        $letters = $query->orderBy('created_at', 'desc')->paginate(15)->appends($request->query());
+        
+        // Get available months and years for filter
+        $availableMonths = Letter::selectRaw('DATE_FORMAT(created_at, "%Y-%m") as month')
+            ->distinct()
+            ->orderBy('month', 'desc')
+            ->pluck('month');
+        
+        $availableYears = Letter::selectRaw('YEAR(created_at) as year')
+            ->distinct()
+            ->orderBy('year', 'desc')
+            ->pluck('year');
+
+        return view('letters.index', compact('letters', 'type', 'availableMonths', 'availableYears'));
     }
 
     public function create()

@@ -25,22 +25,19 @@
 
     <!-- Filters -->
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
-        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Divisi</label>
-                <select name="division" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                <select name="division" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
                     <option value="all" {{ request('division') == 'all' ? 'selected' : '' }}>Semua Divisi</option>
-                    <option value="Personalia/HR" {{ request('division') == 'Personalia/HR' ? 'selected' : '' }}>Personalia/HR</option>
-                    <option value="Keuangan/Akuntansi" {{ request('division') == 'Keuangan/Akuntansi' ? 'selected' : '' }}>Keuangan/Akuntansi</option>
-                    <option value="Perpajakan" {{ request('division') == 'Perpajakan' ? 'selected' : '' }}>Perpajakan</option>
-                    <option value="Operasional" {{ request('division') == 'Operasional' ? 'selected' : '' }}>Operasional</option>
-                    <option value="Pengadaan" {{ request('division') == 'Pengadaan' ? 'selected' : '' }}>Pengadaan</option>
-                    <option value="IT/Media Kreatif" {{ request('division') == 'IT/Media Kreatif' ? 'selected' : '' }}>IT/Media Kreatif</option>
+                    @foreach($divisions ?? [] as $division)
+                        <option value="{{ $division }}" {{ request('division') == $division ? 'selected' : '' }}>{{ $division }}</option>
+                    @endforeach
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tipe Surat</label>
-                <select name="type" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                <select name="type" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
                     <option value="all" {{ request('type') == 'all' ? 'selected' : '' }}>Semua Tipe</option>
                     <option value="incoming" {{ request('type') == 'incoming' ? 'selected' : '' }}>Surat Masuk</option>
                     <option value="outgoing" {{ request('type') == 'outgoing' ? 'selected' : '' }}>Surat Keluar</option>
@@ -48,13 +45,44 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Status</label>
-                <select name="status" class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                <select name="status" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
                     <option value="all" {{ request('status') == 'all' ? 'selected' : '' }}>Semua Status</option>
                     <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
                     <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Selesai</option>
                 </select>
             </div>
-            <div class="flex items-end">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jenis File</label>
+                <select name="file_type" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                    <option value="all" {{ request('file_type') == 'all' ? 'selected' : '' }}>Semua Jenis</option>
+                    <option value="word" {{ request('file_type') == 'word' ? 'selected' : '' }}>Word (.doc/.docx)</option>
+                    <option value="excel" {{ request('file_type') == 'excel' ? 'selected' : '' }}>Excel (.xls/.xlsx)</option>
+                    <option value="pdf" {{ request('file_type') == 'pdf' ? 'selected' : '' }}>PDF (.pdf)</option>
+                    <option value="image" {{ request('file_type') == 'image' ? 'selected' : '' }}>Gambar (.jpg/.png)</option>
+                    <option value="link" {{ request('file_type') == 'link' ? 'selected' : '' }}>Link (Tautan)</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Bulan</label>
+                <select name="month" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                    <option value="">Semua Bulan</option>
+                    @foreach($availableMonths ?? [] as $month)
+                        <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
+                            {{ date('F Y', strtotime($month . '-01')) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tahun</label>
+                <select name="year" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                    <option value="">Semua Tahun</option>
+                    @foreach($availableYears ?? [] as $year)
+                        <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>{{ $year }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-span-full flex items-end">
                 <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
                     <i class="fas fa-search mr-2"></i>Filter
                 </button>

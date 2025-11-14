@@ -137,7 +137,7 @@
                 <i class="fas fa-bolt text-yellow-500 mr-2"></i>
                 Aksi Cepat - Dashboard Pimpinan
             </h3>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <a href="{{ route('leader.letters') }}" class="flex items-center p-4 bg-blue-50 dark:bg-gray-700 rounded-lg hover:bg-blue-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
                     <div class="h-10 w-10 bg-blue-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
                         <i class="fas fa-list text-white"></i>
@@ -175,6 +175,56 @@
                     <div>
                         <p class="font-medium text-gray-900 dark:text-white">Buat Disposisi</p>
                         <p class="text-sm text-gray-600 dark:text-gray-300">Tugaskan surat</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('leader.data-file') }}" class="flex items-center p-4 bg-indigo-50 dark:bg-gray-700 rounded-lg hover:bg-indigo-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-indigo-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-folder text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Data File</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Kelola file lampiran</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('leader.data-laporan') }}" class="flex items-center p-4 bg-pink-50 dark:bg-gray-700 rounded-lg hover:bg-pink-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-pink-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-chart-bar text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Data Laporan</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Statistik & laporan</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('leader.data-user') }}" class="flex items-center p-4 bg-teal-50 dark:bg-gray-700 rounded-lg hover:bg-teal-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-teal-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-users text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Data User</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Lihat data user</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('leader.data-perusahaan') }}" class="flex items-center p-4 bg-cyan-50 dark:bg-gray-700 rounded-lg hover:bg-cyan-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-cyan-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-building text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Data Perusahaan</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Profil perusahaan</p>
+                    </div>
+                </a>
+
+                <a href="{{ route('leader.arsip-surat') }}" class="flex items-center p-4 bg-amber-50 dark:bg-gray-700 rounded-lg hover:bg-amber-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                    <div class="h-10 w-10 bg-amber-500 rounded-lg flex items-center justify-center mr-3 group-hover:scale-110 transition-transform duration-200">
+                        <i class="fas fa-archive text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-white">Arsip Surat</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Arsip perbulan</p>
                     </div>
                 </a>
             </div>

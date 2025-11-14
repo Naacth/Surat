@@ -107,20 +107,6 @@
                                 <span>Dashboard</span>
                             </a>
 
-                            <!-- Data Aplikasi -->
-                            <div class="mt-8 mb-4">
-                                <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4 flex items-center">
-                                    <i class="fas fa-cog mr-2"></i>
-                                    Data Aplikasi
-                                </h4>
-                                <a href="{{ route('admin.data-aplikasi') }}"
-                                   class="sidebar-link flex items-center px-3 py-2 rounded-lg transition-all duration-200 ease-in-out
-                                          {{ request()->routeIs('admin.data-aplikasi') ? 'bg-indigo-100 text-indigo-600 font-semibold shadow-sm dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400' }}">
-                                    <i class="fas fa-cog mr-2"></i>
-                                    <span>Pengaturan Aplikasi</span>
-                                </a>
-                            </div>
-
                             <!-- Data Master -->
                             <div class="mt-8 mb-4">
                                 <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4 flex items-center">
@@ -133,7 +119,7 @@
                                     <i class="fas fa-database mr-2"></i>
                                     <span>Master Data</span>
                                 </a>
-                                
+
                                 <!-- Sub Menu Data Master -->
                                 <div class="ml-6 mt-2 space-y-1">
                                     <a href="{{ route('admin.data-master.jenis-surat') }}"
@@ -142,12 +128,33 @@
                                         <i class="fas fa-envelope mr-2 text-xs"></i>
                                         <span>Jenis Surat</span>
                                     </a>
-                                    <a href="{{ route('admin.data-master.data-perusahaan') }}"
-                                       class="sidebar-link flex items-center px-3 py-2 rounded-lg transition-all duration-200 ease-in-out text-sm
-                                              {{ request()->routeIs('admin.data-master.data-perusahaan') ? 'bg-indigo-100 text-indigo-600 font-semibold shadow-sm dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400' }}">
-                                        <i class="fas fa-building mr-2 text-xs"></i>
-                                        <span>Data Perusahaan</span>
-                                    </a>
+
+                                    <!-- Menu Data Perusahaan dengan submenu -->
+                                    <div>
+                                        <a href="{{ route('admin.data-master.data-perusahaan') }}"
+                                           class="sidebar-link flex items-center px-3 py-2 rounded-lg transition-all duration-200 ease-in-out text-sm
+                                                  {{ (request()->routeIs('admin.data-master.data-perusahaan') || request()->routeIs('admin.signature-stamp')) ? 'bg-indigo-100 text-indigo-600 font-semibold shadow-sm dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400' }}">
+                                            <i class="fas fa-building mr-2 text-xs"></i>
+                                            <span>Data Perusahaan</span>
+                                        </a>
+
+                                        <!-- Submenu Data Perusahaan -->
+                                        <div class="ml-6 mt-1 space-y-1">
+                                            <a href="{{ route('admin.data-master.data-perusahaan') }}"
+                                               class="sidebar-link flex items-center px-3 py-2 rounded-lg transition-all duration-200 ease-in-out text-xs
+                                                      {{ request()->routeIs('admin.data-master.data-perusahaan') ? 'bg-indigo-50 text-indigo-600 font-medium dark:bg-indigo-900/20 dark:text-indigo-300' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-300' }}">
+                                                <i class="fas fa-list mr-2 text-xs"></i>
+                                                <span>Daftar Perusahaan</span>
+                                            </a>
+                                            <a href="{{ route('admin.signature-stamp') }}"
+                                               class="sidebar-link flex items-center px-3 py-2 rounded-lg transition-all duration-200 ease-in-out text-xs
+                                                      {{ request()->routeIs('admin.signature-stamp') ? 'bg-indigo-50 text-indigo-600 font-medium dark:bg-indigo-900/20 dark:text-indigo-300' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-300' }}">
+                                                <i class="fas fa-signature mr-2 text-xs"></i>
+                                                <span>Tanda Tangan & Cap</span>
+                                            </a>
+                                        </div>
+                                    </div>
+
                                     <a href="{{ route('admin.data-master.data-divisi') }}"
                                        class="sidebar-link flex items-center px-3 py-2 rounded-lg transition-all duration-200 ease-in-out text-sm
                                               {{ request()->routeIs('admin.data-master.data-divisi') ? 'bg-indigo-100 text-indigo-600 font-semibold shadow-sm dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400' }}">
@@ -156,6 +163,7 @@
                                     </a>
                                 </div>
                             </div>
+
 
                             <!-- Data Surat -->
                             <div class="mt-8 mb-4">
@@ -168,6 +176,12 @@
                                           {{ request()->routeIs('admin.data-surat') ? 'bg-indigo-100 text-indigo-600 font-semibold shadow-sm dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400' }}">
                                     <i class="fas fa-envelope mr-2"></i>
                                     <span>Manajemen Surat</span>
+                                </a>
+                                <a href="{{ route('admin.arsip-surat') }}"
+                                   class="sidebar-link flex items-center px-3 py-2 rounded-lg transition-all duration-200 ease-in-out
+                                          {{ request()->routeIs('admin.arsip-surat') ? 'bg-indigo-100 text-indigo-600 font-semibold shadow-sm dark:bg-indigo-900/30 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400' }}">
+                                    <i class="fas fa-archive mr-2"></i>
+                                    <span>Arsip Surat Perbulan</span>
                                 </a>
                             </div>
 

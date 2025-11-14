@@ -7,10 +7,14 @@ use App\Models\Letter;
 use App\Models\Disposition;
 use App\Models\User;
 use App\Models\Company;
+use App\Models\Division;
+use App\Models\Position;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
 
 class AdminController extends Controller
 {
@@ -140,6 +144,83 @@ class AdminController extends Controller
         return view('admin.data-master.edit-perusahaan', compact('company'));
     }
 
+    // Pengaturan Tanda Tangan & Cap Perusahaan
+    public function signatureStamp()
+    {
+        $company = Company::first(); // Ambil perusahaan pertama, atau bisa juga dari user->company
+        if (!$company) {
+            $company = Company::create([
+                'name' => 'Default Company',
+                'is_active' => true
+            ]);
+        }
+        return view('admin.signature-stamp', compact('company'));
+    }
+
+    // Update Tanda Tangan & Cap Perusahaan
+    public function updateSignatureStamp(Request $request)
+    {
+        $company = Company::first();
+        if (!$company) {
+            return redirect()->back()->withErrors(['error' => 'Data perusahaan tidak ditemukan']);
+        }
+
+        $request->validate([
+            'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'stamp' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ], [
+            'signature.image' => 'File tanda tangan harus berupa gambar.',
+            'signature.mimes' => 'Format tanda tangan yang diizinkan: JPEG, PNG, JPG, GIF, WEBP.',
+            'signature.max' => 'Ukuran tanda tangan maksimal 2MB.',
+            'stamp.image' => 'File cap perusahaan harus berupa gambar.',
+            'stamp.mimes' => 'Format cap perusahaan yang diizinkan: JPEG, PNG, JPG, GIF, WEBP.',
+            'stamp.max' => 'Ukuran cap perusahaan maksimal 2MB.',
+        ]);
+
+        $data = [];
+
+        if ($request->hasFile('signature')) {
+            $file = $request->file('signature');
+
+            // Validasi tambahan
+            if (!$file->isValid()) {
+                return back()->withErrors(['signature' => 'File tanda tangan yang diupload tidak valid.'])->withInput();
+            }
+
+            // Hapus tanda tangan lama jika ada
+            if ($company->signature_path && Storage::disk('public')->exists($company->signature_path)) {
+                Storage::disk('public')->delete($company->signature_path);
+            }
+
+            // Simpan tanda tangan baru
+            $signaturePath = $file->store('company-signatures', 'public');
+            $data['signature_path'] = $signaturePath;
+        }
+
+        if ($request->hasFile('stamp')) {
+            $file = $request->file('stamp');
+
+            // Validasi tambahan
+            if (!$file->isValid()) {
+                return back()->withErrors(['stamp' => 'File cap perusahaan yang diupload tidak valid.'])->withInput();
+            }
+
+            // Hapus cap lama jika ada
+            if ($company->stamp_path && Storage::disk('public')->exists($company->stamp_path)) {
+                Storage::disk('public')->delete($company->stamp_path);
+            }
+
+            // Simpan cap baru
+            $stampPath = $file->store('company-stamps', 'public');
+            $data['stamp_path'] = $stampPath;
+        }
+
+        $company->update($data);
+
+        return redirect()->route('admin.signature-stamp')->with('success', 'Tanda tangan dan cap perusahaan berhasil diupdate');
+    }
+
+
     // Update Perusahaan
     public function updateCompany(Request $request, $id)
     {
@@ -148,6 +229,9 @@ class AdminController extends Controller
         try {
             $request->validate([
                 'name' => 'required|string|max:255',
+                'address' => 'nullable|string',
+                'email' => 'nullable|email|max:255',
+                'phone' => 'nullable|string|max:20',
                 'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ], [
                 'name.required' => 'Nama perusahaan wajib diisi.',
@@ -159,6 +243,9 @@ class AdminController extends Controller
 
             $data = [
                 'name' => $request->name,
+                'address' => $request->address,
+                'email' => $request->email,
+                'phone' => $request->phone,
             ];
 
             if ($request->hasFile('logo')) {
@@ -190,29 +277,226 @@ class AdminController extends Controller
         }
     }
 
+
     // Data Divisi
     public function dataDivisi()
     {
-        $divisions = User::selectRaw('division, COUNT(*) as user_count')
+        // Get all unique divisions from users table
+        $userDivisions = User::selectRaw('DISTINCT division as name')
             ->whereNotNull('division')
             ->where('division', '!=', '')
-            ->groupBy('division')
             ->orderBy('division')
-            ->get();
+            ->pluck('name');
         
-        // Get users per division
-        $divisionUsers = [];
-        foreach ($divisions as $div) {
-            $divisionUsers[$div->division] = User::where('division', $div->division)
-                ->select('id', 'name', 'email', 'role', 'position', 'is_active')
-                ->orderBy('name')
-                ->get();
+        // Get divisions from divisions table
+        $divisionsFromTable = collect();
+        try {
+            $divisionsFromTable = Division::orderBy('name')->get()->keyBy('name');
+        } catch (\Exception $e) {
+            // If divisions table doesn't exist, create empty collection
+            $divisionsFromTable = collect();
         }
         
-        return view('admin.data-master.data-divisi', compact('divisions', 'divisionUsers'));
+        // Merge: Create divisions in table if they don't exist
+        $allDivisions = collect();
+        foreach ($userDivisions as $divName) {
+            if ($divisionsFromTable->has($divName)) {
+                // Division exists in table
+                $allDivisions->push($divisionsFromTable[$divName]);
+            } else {
+                // Division doesn't exist in table, create it
+                try {
+                    $newDivision = Division::create([
+                        'name' => $divName,
+                        'description' => null,
+                        'is_active' => true,
+                    ]);
+                    $allDivisions->push($newDivision);
+                } catch (\Exception $e) {
+                    // If can't create, add as object without id
+                    $allDivisions->push((object)['name' => $divName, 'division' => $divName, 'id' => null]);
+                }
+            }
+        }
+        
+        // Also add divisions from table that might not be in users
+        foreach ($divisionsFromTable as $div) {
+            if (!$allDivisions->contains(function($item) use ($div) {
+                return ($item->name ?? $item->division ?? null) === $div->name;
+            })) {
+                $allDivisions->push($div);
+            }
+        }
+        
+        // Sort by name
+        $allDivisions = $allDivisions->sortBy(function($div) {
+            return $div->name ?? $div->division ?? '';
+        })->values();
+        
+        $divisionUsers = [];
+        foreach ($allDivisions as $div) {
+            $divisionName = $div->name ?? $div->division ?? null;
+            if ($divisionName) {
+                $divisionUsers[$divisionName] = User::where('division', $divisionName)
+                    ->select('id', 'name', 'email', 'role', 'position', 'is_active')
+                    ->orderBy('name')
+                    ->get();
+            }
+        }
+        
+        return view('admin.data-master.data-divisi', compact('allDivisions', 'divisionUsers'));
     }
 
-    // Data Surat - Letters Management
+    // Create Division
+    public function createDivision()
+    {
+        return view('admin.data-master.create-divisi');
+    }
+
+    // Store Division
+    public function storeDivision(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        try {
+            // Check if divisions table exists
+            Division::create([
+                'name' => $request->name,
+                'description' => $request->description,
+                'is_active' => true,
+            ]);
+            return redirect()->route('admin.data-master.data-divisi')->with('success', 'Divisi berhasil ditambahkan');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.data-master.data-divisi')->with('error', 'Gagal menambahkan divisi. Pastikan tabel divisions sudah dibuat dengan menjalankan: php artisan migrate');
+        }
+    }
+
+    // Edit Division
+    public function editDivision($id)
+    {
+        try {
+            $division = Division::findOrFail($id);
+            return view('admin.data-master.edit-divisi', compact('division'));
+        } catch (\Exception $e) {
+            return redirect()->route('admin.data-master.data-divisi')->with('error', 'Divisi tidak ditemukan');
+        }
+    }
+
+    // Update Division
+    public function updateDivision(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        try {
+            $division = Division::findOrFail($id);
+            $oldName = $division->name;
+            
+            // Update division
+            $division->update([
+                'name' => $request->name,
+                'description' => $request->description,
+            ]);
+            
+            // If name changed, update all users with old division name
+            if ($oldName !== $request->name) {
+                User::where('division', $oldName)->update(['division' => $request->name]);
+            }
+            
+            return redirect()->route('admin.data-master.data-divisi')->with('success', 'Divisi berhasil diupdate');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.data-master.data-divisi')->with('error', 'Gagal mengupdate divisi: ' . $e->getMessage());
+        }
+    }
+
+    // Delete Division
+    public function deleteDivision($id)
+    {
+        try {
+            $division = Division::findOrFail($id);
+            $divisionName = $division->name;
+            
+            // Check if division is used by users
+            $userCount = User::where('division', $divisionName)->count();
+            if ($userCount > 0) {
+                // Option: Allow deletion but warn, or prevent deletion
+                // For now, we'll prevent deletion if users exist
+                return redirect()->route('admin.data-master.data-divisi')->with('error', 'Divisi tidak dapat dihapus karena masih digunakan oleh ' . $userCount . ' user. Silakan pindahkan user terlebih dahulu.');
+            }
+            
+            $division->delete();
+            
+            return redirect()->route('admin.data-master.data-divisi')->with('success', 'Divisi berhasil dihapus');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.data-master.data-divisi')->with('error', 'Gagal menghapus divisi: ' . $e->getMessage());
+        }
+    }
+
+    // Data Jabatan
+    public function dataJabatan()
+    {
+        // Check if positions table exists
+        try {
+            $positions = Position::orderBy('name')->get();
+        } catch (\Exception $e) {
+            // If positions table doesn't exist, return empty collection
+            $positions = collect([]);
+        }
+        return view('admin.data-master.data-jabatan', compact('positions'));
+    }
+
+    // Create Position
+    public function createPosition()
+    {
+        return view('admin.data-master.create-jabatan');
+    }
+
+    // Store Position
+    public function storePosition(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
+
+        try {
+            Position::create([
+                'name' => $request->name,
+                'description' => $request->description,
+                'is_active' => true,
+            ]);
+            return redirect()->route('admin.data-master.data-jabatan')->with('success', 'Jabatan berhasil ditambahkan');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.data-master.data-jabatan')->with('error', 'Gagal menambahkan jabatan. Pastikan tabel positions sudah dibuat dengan menjalankan: php artisan migrate');
+        }
+    }
+
+    // Delete Position
+    public function deletePosition($id)
+    {
+        try {
+            $position = Position::findOrFail($id);
+            
+            // Check if position is used by users
+            $userCount = User::where('position', $position->name)->count();
+            if ($userCount > 0) {
+                return redirect()->route('admin.data-master.data-jabatan')->with('error', 'Jabatan tidak dapat dihapus karena masih digunakan oleh ' . $userCount . ' user.');
+            }
+            
+            $position->delete();
+            
+            return redirect()->route('admin.data-master.data-jabatan')->with('success', 'Jabatan berhasil dihapus');
+        } catch (\Exception $e) {
+            return redirect()->route('admin.data-master.data-jabatan')->with('error', 'Gagal menghapus jabatan: ' . $e->getMessage());
+        }
+    }
+
+    // Data Surat - Letters Management with Monthly Archive
     public function dataSurat(Request $request)
     {
         $query = Letter::with(['creator:id,name,division', 'assignee:id,name,division'])
@@ -226,8 +510,74 @@ class AdminController extends Controller
             $query->where('status', $request->status);
         }
 
-        $letters = $query->paginate(20);
-        return view('admin.data-surat', compact('letters'));
+        // Monthly archive filter
+        if ($request->has('month') && $request->month) {
+            $query->whereMonth('created_at', date('m', strtotime($request->month . '-01')))
+                  ->whereYear('created_at', date('Y', strtotime($request->month . '-01')));
+        }
+
+        if ($request->has('year') && $request->year) {
+            $query->whereYear('created_at', $request->year);
+        }
+
+        $letters = $query->paginate(20)->appends($request->query());
+        
+        // Get available months and years for filter
+        $availableMonths = Letter::selectRaw('DATE_FORMAT(created_at, "%Y-%m") as month')
+            ->distinct()
+            ->orderBy('month', 'desc')
+            ->pluck('month');
+        
+        $availableYears = Letter::selectRaw('YEAR(created_at) as year')
+            ->distinct()
+            ->orderBy('year', 'desc')
+            ->pluck('year');
+        
+        return view('admin.data-surat', compact('letters', 'availableMonths', 'availableYears'));
+    }
+
+    // Arsip Surat Perbulan - Monthly Letter Archive
+    public function arsipSurat(Request $request)
+    {
+        // Get selected month from request
+        $selectedMonth = $request->get('month', '');
+        
+        // Get all available months
+        $availableMonths = Letter::selectRaw('DATE_FORMAT(created_at, "%Y-%m") as month')
+            ->distinct()
+            ->orderBy('month', 'desc')
+            ->pluck('month');
+        
+        // Get letters grouped by month
+        $monthlyLetters = [];
+        foreach ($availableMonths as $month) {
+            $year = date('Y', strtotime($month . '-01'));
+            $monthNum = date('m', strtotime($month . '-01'));
+            $monthName = date('F Y', strtotime($month . '-01'));
+            
+            $letters = Letter::with(['creator:id,name,division', 'assignee:id,name,division'])
+                ->whereYear('created_at', $year)
+                ->whereMonth('created_at', $monthNum)
+                ->orderBy('created_at', 'desc')
+                ->get();
+            
+            if ($letters->count() > 0) {
+                $monthlyLetters[$month] = [
+                    'month' => $month,
+                    'month_name' => $monthName,
+                    'year' => $year,
+                    'month_num' => $monthNum,
+                    'letters' => $letters,
+                    'total' => $letters->count(),
+                    'incoming' => $letters->where('letter_type', 'incoming')->count(),
+                    'outgoing' => $letters->where('letter_type', 'outgoing')->count(),
+                    'completed' => $letters->where('status', 'completed')->count(),
+                    'pending' => $letters->where('status', 'pending')->count(),
+                ];
+            }
+        }
+        
+        return view('admin.arsip-surat', compact('monthlyLetters', 'availableMonths', 'selectedMonth'));
     }
 
     // Data File - File Management
@@ -324,14 +674,67 @@ class AdminController extends Controller
         ));
     }
 
-    // Data User - User Management (Admin biasa bisa lihat dan edit user, tapi tidak bisa hapus)
+    // Data User - User Management
     public function dataUser()
     {
         $users = User::with('company:id,name')
             ->select('id', 'name', 'email', 'role', 'division', 'position', 'phone', 'is_active', 'company_id', 'created_at', 'email_notifications')
+            ->where('is_superadmin', false) // Exclude superadmin
             ->paginate(10);
         
         return view('admin.data-user', compact('users'));
+    }
+
+    // Create User
+    public function createUser()
+    {
+        $companies = Company::select('id', 'name')->orderBy('name')->get();
+        $divisions = User::selectRaw('DISTINCT division')
+            ->whereNotNull('division')
+            ->where('division', '!=', '')
+            ->orderBy('division')
+            ->pluck('division');
+        
+        // Get positions from positions table
+        try {
+            $positions = Position::where('is_active', true)->orderBy('name')->pluck('name');
+        } catch (\Exception $e) {
+            // If positions table doesn't exist, get from users
+            $positions = User::selectRaw('DISTINCT position')
+                ->whereNotNull('position')
+                ->where('position', '!=', '')
+                ->orderBy('position')
+                ->pluck('position');
+        }
+        
+        return view('admin.users.create', compact('companies', 'divisions', 'positions'));
+    }
+
+    // Store User
+    public function storeUser(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:8|confirmed',
+            'role' => 'required|in:admin,pimpinan,staff',
+            'division' => 'required|string|max:255',
+            'position' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'company_id' => 'nullable|exists:companies,id',
+            'is_active' => 'boolean',
+            'email_notifications' => 'boolean'
+        ]);
+
+        $data = $request->only(['name', 'email', 'role', 'division', 'position', 'phone', 'company_id']);
+        $data['password'] = Hash::make($request->password);
+        $data['is_active'] = $request->has('is_active');
+        $data['email_notifications'] = $request->has('email_notifications');
+        $data['is_superadmin'] = false; // Admin biasa tidak bisa membuat superadmin
+
+        User::create($data);
+
+        return redirect()->route('admin.data-user')->with('success', 'User berhasil ditambahkan');
     }
 
     // Edit User
@@ -339,13 +742,30 @@ class AdminController extends Controller
     {
         $user = User::findOrFail($id);
         $companies = Company::select('id', 'name')->orderBy('name')->get();
+        $divisions = User::selectRaw('DISTINCT division')
+            ->whereNotNull('division')
+            ->where('division', '!=', '')
+            ->orderBy('division')
+            ->pluck('division');
+        
+        // Get positions from positions table
+        try {
+            $positions = Position::where('is_active', true)->orderBy('name')->pluck('name');
+        } catch (\Exception $e) {
+            // If positions table doesn't exist, get from users
+            $positions = User::selectRaw('DISTINCT position')
+                ->whereNotNull('position')
+                ->where('position', '!=', '')
+                ->orderBy('position')
+                ->pluck('position');
+        }
         
         // Admin biasa tidak bisa edit superadmin
         if ($user->isSuperAdmin()) {
             abort(403, 'Anda tidak memiliki izin untuk mengedit Super Admin.');
         }
         
-        return view('admin.users.edit', compact('user', 'companies'));
+        return view('admin.users.edit', compact('user', 'companies', 'divisions', 'positions'));
     }
 
     // Update User
@@ -388,6 +808,26 @@ class AdminController extends Controller
         return redirect()->route('admin.data-user')->with('success', 'User berhasil diupdate');
     }
 
+    // Delete User
+    public function deleteUser($id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Admin biasa tidak bisa hapus superadmin
+        if ($user->isSuperAdmin()) {
+            abort(403, 'Anda tidak memiliki izin untuk menghapus Super Admin.');
+        }
+        
+        // Tidak bisa hapus diri sendiri
+        if ($user->id === Auth::id()) {
+            return redirect()->route('admin.data-user')->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+        }
+        
+        $user->delete();
+        
+        return redirect()->route('admin.data-user')->with('success', 'User berhasil dihapus');
+    }
+
     // Kelompok Akses User - User Access Groups
     public function kelompokAksesUser()
     {
@@ -402,5 +842,136 @@ class AdminController extends Controller
             ->get();
         
         return view('admin.kelompok-akses-user', compact('usersByRole', 'usersByDivision'));
+    }
+
+    // Backup & Restore Database
+    public function backupRestore()
+    {
+        $backupPath = storage_path('app/backups');
+        $backups = [];
+        
+        if (is_dir($backupPath)) {
+            $files = glob($backupPath . '/*.sql');
+            foreach ($files as $file) {
+                $backups[] = [
+                    'filename' => basename($file),
+                    'size' => filesize($file),
+                    'created_at' => date('Y-m-d H:i:s', filemtime($file)),
+                ];
+            }
+            usort($backups, function($a, $b) {
+                return strcmp($b['created_at'], $a['created_at']);
+            });
+        }
+        
+        return view('admin.backup-restore', compact('backups'));
+    }
+
+    // Create Backup
+    public function createBackup()
+    {
+        try {
+            $database = config('database.connections.mysql.database');
+            $username = config('database.connections.mysql.username');
+            $password = config('database.connections.mysql.password');
+            $host = config('database.connections.mysql.host');
+            
+            $backupPath = storage_path('app/backups');
+            if (!is_dir($backupPath)) {
+                mkdir($backupPath, 0755, true);
+            }
+            
+            $filename = 'backup_' . date('Y-m-d_His') . '.sql';
+            $filepath = $backupPath . '/' . $filename;
+            
+            $command = sprintf(
+                'mysqldump -h %s -u %s -p%s %s > %s',
+                escapeshellarg($host),
+                escapeshellarg($username),
+                escapeshellarg($password),
+                escapeshellarg($database),
+                escapeshellarg($filepath)
+            );
+            
+            exec($command, $output, $returnVar);
+            
+            if ($returnVar === 0 && file_exists($filepath)) {
+                return redirect()->route('admin.backup-restore')->with('success', 'Backup database berhasil dibuat: ' . $filename);
+            } else {
+                return redirect()->route('admin.backup-restore')->with('error', 'Gagal membuat backup database. Pastikan mysqldump tersedia.');
+            }
+        } catch (\Exception $e) {
+            \Log::error('Backup error: ' . $e->getMessage());
+            return redirect()->route('admin.backup-restore')->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    // Restore Backup
+    public function restoreBackup(Request $request)
+    {
+        $request->validate([
+            'filename' => 'required|string',
+        ]);
+        
+        try {
+            $backupPath = storage_path('app/backups');
+            $filepath = $backupPath . '/' . $request->filename;
+            
+            if (!file_exists($filepath)) {
+                return redirect()->route('admin.backup-restore')->with('error', 'File backup tidak ditemukan.');
+            }
+            
+            $database = config('database.connections.mysql.database');
+            $username = config('database.connections.mysql.username');
+            $password = config('database.connections.mysql.password');
+            $host = config('database.connections.mysql.host');
+            
+            $command = sprintf(
+                'mysql -h %s -u %s -p%s %s < %s',
+                escapeshellarg($host),
+                escapeshellarg($username),
+                escapeshellarg($password),
+                escapeshellarg($database),
+                escapeshellarg($filepath)
+            );
+            
+            exec($command, $output, $returnVar);
+            
+            if ($returnVar === 0) {
+                return redirect()->route('admin.backup-restore')->with('success', 'Database berhasil direstore dari: ' . $request->filename);
+            } else {
+                return redirect()->route('admin.backup-restore')->with('error', 'Gagal restore database. Pastikan mysql tersedia.');
+            }
+        } catch (\Exception $e) {
+            \Log::error('Restore error: ' . $e->getMessage());
+            return redirect()->route('admin.backup-restore')->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
+    }
+
+    // Download Backup
+    public function downloadBackup($filename)
+    {
+        $backupPath = storage_path('app/backups');
+        $filepath = $backupPath . '/' . $filename;
+        
+        if (!file_exists($filepath)) {
+            abort(404, 'File backup tidak ditemukan');
+        }
+        
+        return response()->download($filepath);
+    }
+
+    // Delete Backup
+    public function deleteBackup($filename)
+    {
+        $backupPath = storage_path('app/backups');
+        $filepath = $backupPath . '/' . $filename;
+        
+        if (file_exists($filepath)) {
+            unlink($filepath);
+            return redirect()->route('admin.backup-restore')->with('success', 'Backup berhasil dihapus');
+        }
+        
+        return redirect()->route('admin.backup-restore')->with('error', 'File backup tidak ditemukan');
     }
 }

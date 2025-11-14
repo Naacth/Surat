@@ -99,6 +99,29 @@
                 <div class="prose max-w-none">
                     <p class="text-gray-700 whitespace-pre-wrap">{{ $letter->content }}</p>
                 </div>
+                
+                <!-- Tanda Tangan dan Cap Perusahaan -->
+                @php
+                    $company = $letter->company ?? auth()->user()->company ?? \App\Models\Company::where('is_active', true)->first();
+                @endphp
+                @if($company && ($company->signature_path || $company->stamp_path))
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <div class="flex items-end justify-end space-x-8">
+                        @if($company->signature_path)
+                        <div class="text-center">
+                            <p class="text-sm text-gray-600 mb-2">Tanda Tangan</p>
+                            <img src="{{ asset('storage/' . $company->signature_path) }}" alt="Tanda Tangan" class="h-20 object-contain">
+                        </div>
+                        @endif
+                        @if($company->stamp_path)
+                        <div class="text-center">
+                            <p class="text-sm text-gray-600 mb-2">Cap/Stempel</p>
+                            <img src="{{ asset('storage/' . $company->stamp_path) }}" alt="Cap/Stempel" class="h-20 object-contain">
+                        </div>
+                        @endif
+                    </div>
+                </div>
+                @endif
             </div>
 
             <!-- Dispositions -->

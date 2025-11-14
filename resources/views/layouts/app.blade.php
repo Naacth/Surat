@@ -160,8 +160,13 @@
 
                         <!-- Right Side -->
                         <div class="flex items-center space-x-4">
-                         <!-- Notifications Dropdown -->
-                        <div class="relative" x-data="notificationDropdown" @keydown.escape.window="open = false">
+                            <!-- Chat Button -->
+                            <a href="{{ route('chat.index') }}" class="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-all duration-200 hover:scale-105 active:scale-95" title="Live Chat">
+                                <i class="fas fa-comments text-gray-600 dark:text-gray-300"></i>
+                            </a>
+
+                            <!-- Notifications Dropdown -->
+                            <div class="relative" x-data="notificationDropdown" @keydown.escape.window="open = false">
                             
                             <!-- Bell Button -->
                             <button 

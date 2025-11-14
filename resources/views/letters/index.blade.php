@@ -5,11 +5,17 @@
     <!-- Header -->
     <div class="mb-8">
         <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
-                    {{ $type === 'incoming' ? 'Surat Masuk' : 'Surat Keluar' }}
-                </h1>
-                <p class="text-gray-600 dark:text-gray-300 mt-2">Kelola surat {{ $type === 'incoming' ? 'masuk' : 'keluar' }} Anda</p>
+            <div class="flex items-center space-x-4">
+                <a href="{{ route('dashboard') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Kembali
+                </a>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                        {{ $type === 'incoming' ? 'Surat Masuk' : ($type === 'outgoing' ? 'Surat Keluar' : 'Total Surat') }}
+                    </h1>
+                    <p class="text-gray-600 dark:text-gray-300 mt-2">Kelola surat {{ $type === 'incoming' ? 'masuk' : ($type === 'outgoing' ? 'keluar' : '') }} Anda</p>
+                </div>
             </div>
             <a href="{{ route('letters.create') }}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-800 transition-colors duration-200 flex items-center">
                 <i class="fas fa-plus mr-2"></i>
@@ -30,7 +36,7 @@
                 <span x-show="open" class="inline-flex items-center"><i class="fas fa-chevron-up mr-2"></i>Sembunyikan</span>
             </button>
         </div>
-        <form method="GET" action="{{ route('letters.index') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4" x-show="open" x-collapse>
+        <form method="GET" action="{{ route('letters.index') }}" class="grid grid-cols-1 md:grid-cols-6 gap-4" x-show="open" x-collapse>
             <input type="hidden" name="type" value="{{ $type }}">
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cari</label>
@@ -65,7 +71,27 @@
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Sampai</label>
                 <input type="date" name="date_to" value="{{ request('date_to') }}" class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white">
             </div>
-            <div class="md:col-span-5 flex gap-2 justify-end">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Bulan</label>
+                <select name="month" class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white">
+                    <option value="">Semua Bulan</option>
+                    @foreach($availableMonths ?? [] as $month)
+                        <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
+                            {{ date('F Y', strtotime($month . '-01')) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tahun</label>
+                <select name="year" class="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white">
+                    <option value="">Semua Tahun</option>
+                    @foreach($availableYears ?? [] as $year)
+                        <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>{{ $year }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="md:col-span-6 flex gap-2 justify-end">
                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-800 text-white px-4 py-2 rounded-lg transition-colors duration-200 flex items-center">
                     <i class="fas fa-search mr-2"></i>
                     Filter

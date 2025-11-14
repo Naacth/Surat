@@ -184,6 +184,20 @@
                 </div>
                 <p class="font-medium text-gray-900 dark:text-white text-sm text-center">Kelompok Akses User</p>
             </a>
+
+            <a href="{{ route('admin.backup-restore') }}" class="flex flex-col items-center p-4 bg-emerald-50 dark:bg-gray-700 rounded-lg hover:bg-emerald-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                <div class="h-10 w-10 bg-emerald-500 rounded-lg flex items-center justify-center mb-2 group-hover:scale-110 transition-transform duration-200">
+                    <i class="fas fa-database text-white"></i>
+                </div>
+                <p class="font-medium text-gray-900 dark:text-white text-sm text-center">Backup & Restore</p>
+            </a>
+
+            <a href="{{ route('admin.arsip-surat') }}" class="flex flex-col items-center p-4 bg-amber-50 dark:bg-gray-700 rounded-lg hover:bg-amber-100 dark:hover:bg-gray-600 transition-colors duration-200 group">
+                <div class="h-10 w-10 bg-amber-500 rounded-lg flex items-center justify-center mb-2 group-hover:scale-110 transition-transform duration-200">
+                    <i class="fas fa-archive text-white"></i>
+                </div>
+                <p class="font-medium text-gray-900 dark:text-white text-sm text-center">Arsip Surat</p>
+            </a>
         </div>
     </div>
 </div>

@@ -47,6 +47,50 @@
                 @enderror
             </div>
 
+            <!-- Alamat -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <i class="fas fa-map-marker-alt mr-2 text-indigo-500"></i>
+                    Alamat
+                </label>
+                <textarea name="address" rows="3" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white transition-colors duration-200" placeholder="Masukkan alamat perusahaan">{{ old('address', $company->address) }}</textarea>
+                @error('address')
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <i class="fas fa-envelope mr-2 text-indigo-500"></i>
+                    Email
+                </label>
+                <input type="email" 
+                       name="email" 
+                       value="{{ old('email', $company->email) }}" 
+                       class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white transition-colors duration-200" 
+                       placeholder="Masukkan email perusahaan">
+                @error('email')
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Telepon -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <i class="fas fa-phone mr-2 text-indigo-500"></i>
+                    Telepon
+                </label>
+                <input type="text" 
+                       name="phone" 
+                       value="{{ old('phone', $company->phone) }}" 
+                       class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white transition-colors duration-200" 
+                       placeholder="Masukkan nomor telepon perusahaan">
+                @error('phone')
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
+            </div>
+
             <!-- Logo Perusahaan -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">

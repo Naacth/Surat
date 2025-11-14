@@ -55,6 +55,23 @@
                 </div>
             </div>
         </div>
+
+        <!-- Backup & Restore -->
+        <a href="{{ route('admin.backup-restore') }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 hover:shadow-lg transition-all duration-200 group">
+            <div class="flex items-center mb-4">
+                <div class="h-12 w-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-4 group-hover:scale-110 transition-transform duration-200">
+                    <i class="fas fa-database text-white text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Backup & Restore</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Kelola backup database</p>
+                </div>
+            </div>
+            <div class="flex items-center text-indigo-600 dark:text-indigo-400 group-hover:translate-x-2 transition-transform duration-200">
+                <span class="text-sm font-medium">Kelola Backup</span>
+                <i class="fas fa-chevron-right ml-2"></i>
+            </div>
+        </a>
     </div>
 
     <div class="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">

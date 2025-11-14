@@ -52,12 +52,27 @@ Route::middleware('auth')->group(function () {
     // Disposition routes
     Route::resource('dispositions', DispositionController::class);
     Route::patch('/dispositions/{disposition}/status', [DispositionController::class, 'updateStatus'])->name('dispositions.update-status');
+    
+    // Staff routes
+    Route::middleware('role:staff')->prefix('staff')->name('staff.')->group(function () {
+        Route::get('/data-laporan-divisi', [\App\Http\Controllers\StaffController::class, 'dataLaporanDivisi'])->name('data-laporan-divisi');
+        Route::get('/arsip-surat', [\App\Http\Controllers\StaffController::class, 'arsipSurat'])->name('arsip-surat');
+    });
 
     // Notification routes
     Route::get('/api/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications', [NotificationController::class, 'page'])->name('notifications.page');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+
+    // Chat routes
+    Route::get('/chat', [\App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/{userId}', [\App\Http\Controllers\ChatController::class, 'chatWith'])->name('chat.with');
+    Route::post('/api/chat/update-last-seen', [\App\Http\Controllers\ChatController::class, 'updateLastSeen'])->name('chat.update-last-seen');
+    Route::get('/api/chat/chats', [\App\Http\Controllers\ChatController::class, 'getChats'])->name('chat.get-chats');
+    Route::get('/api/chat/{chatId}/messages', [\App\Http\Controllers\ChatController::class, 'getMessages'])->name('chat.get-messages');
+    Route::post('/api/chat/{chatId}/send', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.send-message');
+    Route::post('/api/chat/get-or-create/{userId}', [\App\Http\Controllers\ChatController::class, 'getOrCreateChat'])->name('chat.get-or-create');
 
     // Company settings (Admin or Staff IT)
     Route::get('/company', [\App\Http\Controllers\CompanyController::class, 'edit'])->name('company.edit');
@@ -70,6 +85,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/dispositions', [\App\Http\Controllers\LeaderDashboardController::class, 'getAllDispositions'])->name('dispositions');
         Route::get('/staff/{id}/letters', [\App\Http\Controllers\LeaderDashboardController::class, 'getStaffLetters'])->name('staff.letters');
         Route::get('/staff/{id}/dispositions', [\App\Http\Controllers\LeaderDashboardController::class, 'getStaffDispositions'])->name('staff.dispositions');
+        
+        // Menu Tambahan untuk Pimpinan
+        Route::get('/data-file', [\App\Http\Controllers\LeaderDashboardController::class, 'dataFile'])->name('data-file');
+        Route::get('/data-laporan', [\App\Http\Controllers\LeaderDashboardController::class, 'dataLaporan'])->name('data-laporan');
+        Route::get('/arsip-surat', [\App\Http\Controllers\LeaderDashboardController::class, 'arsipSurat'])->name('arsip-surat');
+        Route::get('/data-user', [\App\Http\Controllers\LeaderDashboardController::class, 'dataUser'])->name('data-user');
+        Route::get('/data-perusahaan', [\App\Http\Controllers\LeaderDashboardController::class, 'dataPerusahaan'])->name('data-perusahaan');
     });
 });
 
@@ -114,17 +136,47 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // Data Master Sub-menu
     Route::prefix('data-master')->name('data-master.')->group(function () {
         Route::get('/jenis-surat', [\App\Http\Controllers\AdminController::class, 'jenisSurat'])->name('jenis-surat');
+        
+        // Perusahaan
         Route::get('/data-perusahaan', [\App\Http\Controllers\AdminController::class, 'dataPerusahaan'])->name('data-perusahaan');
         Route::get('/data-perusahaan/{id}/edit', [\App\Http\Controllers\AdminController::class, 'editCompany'])->name('data-perusahaan.edit');
         Route::put('/data-perusahaan/{id}', [\App\Http\Controllers\AdminController::class, 'updateCompany'])->name('data-perusahaan.update');
+        
+        // Divisi
         Route::get('/data-divisi', [\App\Http\Controllers\AdminController::class, 'dataDivisi'])->name('data-divisi');
+        Route::get('/data-divisi/create', [\App\Http\Controllers\AdminController::class, 'createDivision'])->name('data-divisi.create');
+        Route::post('/data-divisi', [\App\Http\Controllers\AdminController::class, 'storeDivision'])->name('data-divisi.store');
+        Route::get('/data-divisi/{id}/edit', [\App\Http\Controllers\AdminController::class, 'editDivision'])->name('data-divisi.edit');
+        Route::put('/data-divisi/{id}', [\App\Http\Controllers\AdminController::class, 'updateDivision'])->name('data-divisi.update');
+        Route::delete('/data-divisi/{id}', [\App\Http\Controllers\AdminController::class, 'deleteDivision'])->name('data-divisi.delete');
+        
+        // Jabatan
+        Route::get('/data-jabatan', [\App\Http\Controllers\AdminController::class, 'dataJabatan'])->name('data-jabatan');
+        Route::get('/data-jabatan/create', [\App\Http\Controllers\AdminController::class, 'createPosition'])->name('data-jabatan.create');
+        Route::post('/data-jabatan', [\App\Http\Controllers\AdminController::class, 'storePosition'])->name('data-jabatan.store');
+        Route::delete('/data-jabatan/{id}', [\App\Http\Controllers\AdminController::class, 'deletePosition'])->name('data-jabatan.delete');
     });
     
     Route::get('/data-surat', [\App\Http\Controllers\AdminController::class, 'dataSurat'])->name('data-surat');
+    Route::get('/arsip-surat', [\App\Http\Controllers\AdminController::class, 'arsipSurat'])->name('arsip-surat');
     Route::get('/data-file', [\App\Http\Controllers\AdminController::class, 'dataFile'])->name('data-file');
     Route::get('/data-laporan', [\App\Http\Controllers\AdminController::class, 'dataLaporan'])->name('data-laporan');
+    
+    // Backup & Restore
+    Route::get('/backup-restore', [\App\Http\Controllers\AdminController::class, 'backupRestore'])->name('backup-restore');
+    Route::post('/backup-restore/create', [\App\Http\Controllers\AdminController::class, 'createBackup'])->name('backup-restore.create');
+    Route::post('/backup-restore/restore', [\App\Http\Controllers\AdminController::class, 'restoreBackup'])->name('backup-restore.restore');
+    Route::get('/backup-restore/download/{filename}', [\App\Http\Controllers\AdminController::class, 'downloadBackup'])->name('backup-restore.download');
+    Route::delete('/backup-restore/{filename}', [\App\Http\Controllers\AdminController::class, 'deleteBackup'])->name('backup-restore.delete');
     Route::get('/data-user', [\App\Http\Controllers\AdminController::class, 'dataUser'])->name('data-user');
+    Route::get('/data-user/create', [\App\Http\Controllers\AdminController::class, 'createUser'])->name('data-user.create');
+    Route::post('/data-user', [\App\Http\Controllers\AdminController::class, 'storeUser'])->name('data-user.store');
     Route::get('/data-user/{id}/edit', [\App\Http\Controllers\AdminController::class, 'editUser'])->name('data-user.edit');
     Route::put('/data-user/{id}', [\App\Http\Controllers\AdminController::class, 'updateUser'])->name('data-user.update');
+    Route::delete('/data-user/{id}', [\App\Http\Controllers\AdminController::class, 'deleteUser'])->name('data-user.delete');
     Route::get('/kelompok-akses-user', [\App\Http\Controllers\AdminController::class, 'kelompokAksesUser'])->name('kelompok-akses-user');
+
+    // Tanda Tangan & Cap Perusahaan
+    Route::get('/signature-stamp', [\App\Http\Controllers\AdminController::class, 'signatureStamp'])->name('signature-stamp');
+    Route::put('/signature-stamp', [\App\Http\Controllers\AdminController::class, 'updateSignatureStamp'])->name('signature-stamp.update');
 });

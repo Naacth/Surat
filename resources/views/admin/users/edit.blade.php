@@ -92,18 +92,9 @@
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Divisi</label>
                     <select name="division" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
                         <option value="">Pilih Divisi</option>
-                        <option value="IT" {{ old('division', $user->division) === 'IT' ? 'selected' : '' }}>IT</option>
-                        <option value="Direksi" {{ old('division', $user->division) === 'Direksi' ? 'selected' : '' }}>Direksi</option>
-                        <option value="Komisaris" {{ old('division', $user->division) === 'Komisaris' ? 'selected' : '' }}>Komisaris</option>
-                        <option value="Personalia/HR" {{ old('division', $user->division) === 'Personalia/HR' ? 'selected' : '' }}>Personalia/HR</option>
-                        <option value="Keuangan/Akuntansi" {{ old('division', $user->division) === 'Keuangan/Akuntansi' ? 'selected' : '' }}>Keuangan/Akuntansi</option>
-                        <option value="Perpajakan" {{ old('division', $user->division) === 'Perpajakan' ? 'selected' : '' }}>Perpajakan</option>
-                        <option value="Operasional" {{ old('division', $user->division) === 'Operasional' ? 'selected' : '' }}>Operasional</option>
-                        <option value="Pengadaan" {{ old('division', $user->division) === 'Pengadaan' ? 'selected' : '' }}>Pengadaan</option>
-                        <option value="IT/Media Kreatif" {{ old('division', $user->division) === 'IT/Media Kreatif' ? 'selected' : '' }}>IT/Media Kreatif</option>
-                        <option value="Marketing" {{ old('division', $user->division) === 'Marketing' ? 'selected' : '' }}>Marketing</option>
-                        <option value="Produksi" {{ old('division', $user->division) === 'Produksi' ? 'selected' : '' }}>Produksi</option>
-                        <option value="Lainnya" {{ old('division', $user->division) === 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                        @foreach($divisions as $division)
+                            <option value="{{ $division }}" {{ old('division', $user->division) === $division ? 'selected' : '' }}>{{ $division }}</option>
+                        @endforeach
                     </select>
                     @error('division')
                         <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
@@ -112,7 +103,19 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jabatan</label>
-                    <input type="text" name="position" value="{{ old('position', $user->position) }}" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    <select name="position" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                        <option value="">Pilih Jabatan</option>
+                        @foreach($positions as $position)
+                            <option value="{{ $position }}" {{ old('position', $user->position) === $position ? 'selected' : '' }}>{{ $position }}</option>
+                        @endforeach
+                        @if($user->position && !$positions->contains($user->position))
+                            <option value="{{ $user->position }}" selected>{{ $user->position }} (Tidak ada di master data)</option>
+                        @endif
+                    </select>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Jika jabatan tidak ada, tambahkan di <a href="{{ route('admin.data-master.data-jabatan') }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">Data Jabatan</a>
+                    </p>
                     @error('position')
                         <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                     @enderror
