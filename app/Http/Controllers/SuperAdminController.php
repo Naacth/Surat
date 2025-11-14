@@ -148,65 +148,94 @@ class SuperAdminController extends Controller
     // Management perusahaan
     public function companies()
     {
-        $companies = Company::paginate(10);
+        // Get the single company profile (or create if not exists)
+        $company = Company::first();
+        if (!$company) {
+            // Create a default company if none exists
+            $company = Company::create([
+                'name' => 'Perusahaan Default',
+                'address' => 'Alamat Perusahaan',
+                'email' => 'info@perusahaan.com',
+                'phone' => '000-000-0000',
+                'is_active' => true,
+            ]);
+        }
+
+        $companies = collect([$company]); // Collection with single company for the view
         return view('superadmin.companies.index', compact('companies'));
     }
 
     public function createCompany()
     {
-        return view('superadmin.companies.create');
+        // Always redirect to edit the single company since we only have one
+        $company = Company::first();
+        if (!$company) {
+            $company = Company::create([
+                'name' => 'Perusahaan Default',
+                'address' => 'Alamat Perusahaan',
+                'email' => 'info@perusahaan.com',
+                'phone' => '000-000-0000',
+                'is_active' => true,
+            ]);
+        }
+
+        return redirect()->route('superadmin.companies.edit', $company->id);
     }
 
     public function storeCompany(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'address' => 'required|string',
-            'phone' => 'required|string|max:20',
-            'email' => 'required|email',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'is_active' => 'boolean'
-        ]);
-
-        $logoPath = null;
-        if ($request->hasFile('logo')) {
-            $logoPath = $request->file('logo')->store('company-logos', 'public');
-        }
-
-        Company::create([
-            'name' => $request->name,
-            'address' => $request->address,
-            'phone' => $request->phone,
-            'email' => $request->email,
-            'logo_path' => $logoPath,
-            'is_active' => $request->has('is_active')
-        ]);
-
-        return redirect()->route('superadmin.companies')->with('success', 'Perusahaan berhasil ditambahkan');
+        // Redirect to update if trying to create a new one since we only need one company
+        return $this->updateCompany($request, 1); // Use first company
     }
 
     public function editCompany($id)
     {
-        $company = Company::findOrFail($id);
+        // Get the single company (or create if not exists)
+        $company = Company::first();
+        if (!$company) {
+            $company = Company::create([
+                'name' => 'Perusahaan Default',
+                'address' => 'Alamat Perusahaan',
+                'email' => 'info@perusahaan.com',
+                'phone' => '000-000-0000',
+                'is_active' => true,
+            ]);
+        }
+        // Use the existing company regardless of $id parameter
         return view('superadmin.companies.edit', compact('company'));
     }
 
     public function updateCompany(Request $request, $id)
     {
-        $company = Company::findOrFail($id);
-        
+        // Always update the first company since we only manage one
+        $company = Company::first();
+        if (!$company) {
+            $company = Company::create([
+                'name' => 'Perusahaan Default',
+                'address' => 'Alamat Perusahaan',
+                'email' => 'info@perusahaan.com',
+                'phone' => '000-000-0000',
+                'is_active' => true,
+            ]);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'address' => 'required|string',
             'phone' => 'required|string|max:20',
             'email' => 'required|email',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'stamp' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'signature' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'header_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'is_active' => 'boolean'
         ]);
 
-        $data = $request->only(['name', 'address', 'phone', 'email']);
+
+        $data = $request->only(['name', 'address', 'phone', 'email', 'header_image_path', 'letterhead_layout', 'formal_letter_layout', 'footer_info']);
         $data['is_active'] = $request->has('is_active');
 
+        // Handle logo upload
         if ($request->hasFile('logo')) {
             // Hapus logo lama jika ada
             if ($company->logo_path) {
@@ -215,24 +244,42 @@ class SuperAdminController extends Controller
             $data['logo_path'] = $request->file('logo')->store('company-logos', 'public');
         }
 
+        // Handle stamp upload
+        if ($request->hasFile('stamp')) {
+            // Hapus stamp lama jika ada
+            if ($company->stamp_path) {
+                Storage::disk('public')->delete($company->stamp_path);
+            }
+            $data['stamp_path'] = $request->file('stamp')->store('company-stamps', 'public');
+        }
+
+        // Handle signature upload
+        if ($request->hasFile('signature')) {
+            // Hapus signature lama jika ada
+            if ($company->signature_path) {
+                Storage::disk('public')->delete($company->signature_path);
+            }
+            $data['signature_path'] = $request->file('signature')->store('company-signatures', 'public');
+        }
+
+        // Handle header image upload
+        if ($request->hasFile('header_image')) {
+            // Hapus header image lama jika ada
+            if ($company->header_image_path) {
+                Storage::disk('public')->delete($company->header_image_path);
+            }
+            $data['header_image_path'] = $request->file('header_image')->store('company-headers', 'public');
+        }
+
         $company->update($data);
 
-        return redirect()->route('superadmin.companies')->with('success', 'Perusahaan berhasil diupdate');
+        return redirect()->route('superadmin.companies')->with('success', 'Profil perusahaan berhasil diupdate');
     }
 
     public function deleteCompany($id)
     {
-        $company = Company::findOrFail($id);
-        $company_name = $company->name;
-        
-        // Hapus logo jika ada
-        if ($company->logo_path) {
-            Storage::disk('public')->delete($company->logo_path);
-        }
-        
-        $company->delete();
-
-        return redirect()->route('superadmin.companies')->with('success', 'Perusahaan ' . $company_name . ' berhasil dihapus');
+        // Don't allow deletion of the company since we need at least one
+        return redirect()->route('superadmin.companies')->with('error', 'Tidak dapat menghapus profil perusahaan. Sistem membutuhkan setidaknya satu profil perusahaan.');
     }
 
     // Setting situs

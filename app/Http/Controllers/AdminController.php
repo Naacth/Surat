@@ -875,30 +875,61 @@ class AdminController extends Controller
             $username = config('database.connections.mysql.username');
             $password = config('database.connections.mysql.password');
             $host = config('database.connections.mysql.host');
-            
+
+            // Check if PDO is available
+            if (!extension_loaded('pdo')) {
+                return redirect()->route('admin.backup-restore')->with('error', 'PDO extension required for backup functionality.');
+            }
+
             $backupPath = storage_path('app/backups');
             if (!is_dir($backupPath)) {
                 mkdir($backupPath, 0755, true);
             }
-            
+
             $filename = 'backup_' . date('Y-m-d_His') . '.sql';
             $filepath = $backupPath . '/' . $filename;
-            
-            $command = sprintf(
-                'mysqldump -h %s -u %s -p%s %s > %s',
-                escapeshellarg($host),
-                escapeshellarg($username),
-                escapeshellarg($password),
-                escapeshellarg($database),
-                escapeshellarg($filepath)
-            );
-            
-            exec($command, $output, $returnVar);
-            
-            if ($returnVar === 0 && file_exists($filepath)) {
+
+            // Use PDO to connect and create the backup
+            $pdo = new \PDO("mysql:host=$host;dbname=$database", $username, $password, [
+                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+                \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => true
+            ]);
+
+            $backupContent = "-- Database Backup for $database\n";
+            $backupContent .= "-- Generated on " . date('Y-m-d H:i:s') . "\n\n";
+
+            // Get all table names
+            $tables = $pdo->query("SHOW TABLES")->fetchAll(\PDO::FETCH_COLUMN);
+
+            foreach ($tables as $table) {
+                // Get table structure
+                $createTableResult = $pdo->query("SHOW CREATE TABLE `$table`")->fetch(\PDO::FETCH_NUM);
+                $backupContent .= $createTableResult[1] . ";\n\n";
+
+                // Get table data
+                $result = $pdo->query("SELECT * FROM `$table`");
+                while ($row = $result->fetch(\PDO::FETCH_ASSOC)) {
+                    $backupContent .= "INSERT INTO `$table` VALUES (";
+                    $values = [];
+                    foreach ($row as $value) {
+                        if (is_null($value)) {
+                            $values[] = "NULL";
+                        } else {
+                            $values[] = $pdo->quote($value);
+                        }
+                    }
+                    $backupContent .= implode(", ", $values) . ");\n";
+                }
+                $backupContent .= "\n";
+            }
+
+            // Write backup to file
+            file_put_contents($filepath, $backupContent);
+
+            if (file_exists($filepath)) {
                 return redirect()->route('admin.backup-restore')->with('success', 'Backup database berhasil dibuat: ' . $filename);
             } else {
-                return redirect()->route('admin.backup-restore')->with('error', 'Gagal membuat backup database. Pastikan mysqldump tersedia.');
+                return redirect()->route('admin.backup-restore')->with('error', 'Gagal membuat backup database.');
             }
         } catch (\Exception $e) {
             \Log::error('Backup error: ' . $e->getMessage());
@@ -912,39 +943,52 @@ class AdminController extends Controller
         $request->validate([
             'filename' => 'required|string',
         ]);
-        
+
         try {
             $backupPath = storage_path('app/backups');
             $filepath = $backupPath . '/' . $request->filename;
-            
+
             if (!file_exists($filepath)) {
                 return redirect()->route('admin.backup-restore')->with('error', 'File backup tidak ditemukan.');
             }
-            
+
             $database = config('database.connections.mysql.database');
             $username = config('database.connections.mysql.username');
             $password = config('database.connections.mysql.password');
             $host = config('database.connections.mysql.host');
-            
-            $command = sprintf(
-                'mysql -h %s -u %s -p%s %s < %s',
-                escapeshellarg($host),
-                escapeshellarg($username),
-                escapeshellarg($password),
-                escapeshellarg($database),
-                escapeshellarg($filepath)
-            );
-            
-            exec($command, $output, $returnVar);
-            
-            if ($returnVar === 0) {
-                return redirect()->route('admin.backup-restore')->with('success', 'Database berhasil direstore dari: ' . $request->filename);
-            } else {
-                return redirect()->route('admin.backup-restore')->with('error', 'Gagal restore database. Pastikan mysql tersedia.');
+
+            // Check if PDO is available
+            if (!extension_loaded('pdo')) {
+                return redirect()->route('admin.backup-restore')->with('error', 'PDO extension required for restore functionality.');
             }
+
+            // Use PDO to connect and restore the backup
+            $pdo = new \PDO("mysql:host=$host;dbname=$database", $username, $password, [
+                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+                \PDO::MYSQL_ATTR_USE_BUFFERED_QUERY => true
+            ]);
+
+            // Read the SQL file
+            $sql = file_get_contents($filepath);
+
+            if ($sql === false) {
+                return redirect()->route('admin.backup-restore')->with('error', 'Gagal membaca file backup.');
+            }
+
+            // Split the SQL file into statements
+            $statements = array_filter(array_map('trim', explode(";\n", $sql)));
+
+            // Execute each statement
+            foreach ($statements as $statement) {
+                if (!empty($statement)) {
+                    $pdo->exec($statement);
+                }
+            }
+
+            return redirect()->route('admin.backup-restore')->with('success', 'Database berhasil direstore dari: ' . $request->filename);
         } catch (\Exception $e) {
             \Log::error('Restore error: ' . $e->getMessage());
-            return redirect()->route('admin.backup-restore')->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return redirect()->route('admin.backup-restore')->with('error', 'Terjadi kesalahan saat restore: ' . $e->getMessage());
         }
     }
 

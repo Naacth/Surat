@@ -18,6 +18,10 @@ class Company extends Model
         'signature_path',
         'stamp_path',
         'is_active',
+        'header_image_path',
+        'letterhead_layout',
+        'formal_letter_layout',
+        'footer_info',
     ];
 
     public function users()
