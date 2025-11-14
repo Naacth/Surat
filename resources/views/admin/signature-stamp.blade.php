@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Facades\Storage')
 @extends('admin.layout')
 
 @section('content')
@@ -60,7 +61,7 @@
                         Format: JPEG, PNG, JPG, GIF, WEBP • Maksimal 2MB
                     </p>
 
-                    @if($company->signature_path)
+                    @if($company->signature_path && Storage::disk('public')->exists($company->signature_path))
                     <div class="mt-4">
                         <p class="font-medium text-gray-700 mb-1">Preview:</p>
                         <img src="{{ asset('storage/' . $company->signature_path) }}"
@@ -82,7 +83,7 @@
                         Format: JPEG, PNG, JPG, GIF, WEBP • Maksimal 2MB
                     </p>
 
-                    @if($company->stamp_path)
+                    @if($company->stamp_path && Storage::disk('public')->exists($company->stamp_path))
                     <div class="mt-4">
                         <p class="font-medium text-gray-700 mb-1">Preview:</p>
                         <img src="{{ asset('storage/' . $company->stamp_path) }}"

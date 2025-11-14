@@ -1,3 +1,4 @@
+@use('Illuminate\Support\Facades\Storage')
 @extends('layouts.app')
 
 @section('content')
@@ -107,13 +108,13 @@
                 @if($company && ($company->signature_path || $company->stamp_path))
                 <div class="mt-8 pt-6 border-t border-gray-200">
                     <div class="flex items-end justify-end space-x-8">
-                        @if($company->signature_path)
+                        @if($company->signature_path && Storage::disk('public')->exists($company->signature_path))
                         <div class="text-center">
                             <p class="text-sm text-gray-600 mb-2">Tanda Tangan</p>
                             <img src="{{ asset('storage/' . $company->signature_path) }}" alt="Tanda Tangan" class="h-20 object-contain">
                         </div>
                         @endif
-                        @if($company->stamp_path)
+                        @if($company->stamp_path && Storage::disk('public')->exists($company->stamp_path))
                         <div class="text-center">
                             <p class="text-sm text-gray-600 mb-2">Cap/Stempel</p>
                             <img src="{{ asset('storage/' . $company->stamp_path) }}" alt="Cap/Stempel" class="h-20 object-contain">

@@ -193,7 +193,7 @@ class AdminController extends Controller
             }
 
             // Simpan tanda tangan baru
-            $signaturePath = $file->store('company-signatures', 'public');
+            $signaturePath = $file->store('company_signatures', 'public');
             $data['signature_path'] = $signaturePath;
         }
 
@@ -211,7 +211,7 @@ class AdminController extends Controller
             }
 
             // Simpan cap baru
-            $stampPath = $file->store('company-stamps', 'public');
+            $stampPath = $file->store('company_stamps', 'public');
             $data['stamp_path'] = $stampPath;
         }
 
