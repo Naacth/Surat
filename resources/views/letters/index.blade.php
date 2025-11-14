@@ -14,13 +14,17 @@
                     <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
                         {{ $type === 'incoming' ? 'Surat Masuk' : ($type === 'outgoing' ? 'Surat Keluar' : 'Total Surat') }}
                     </h1>
-                    <p class="text-gray-600 dark:text-gray-300 mt-2">Kelola surat {{ $type === 'incoming' ? 'masuk' : ($type === 'outgoing' ? 'keluar' : '') }} Anda</p>
+                    <p class="text-gray-600 dark:text-gray-300 mt-2">
+                        {{ $type === 'incoming' ? 'Surat yang ditugaskan kepada Anda' : ($type === 'outgoing' ? 'Surat yang Anda buat' : '') }}
+                    </p>
                 </div>
             </div>
-            <a href="{{ route('letters.create') }}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-800 transition-colors duration-200 flex items-center">
-                <i class="fas fa-plus mr-2"></i>
-                Buat Surat
-            </a>
+            @if($type === 'outgoing')
+                <a href="{{ route('letters.create') }}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-800 transition-colors duration-200 flex items-center">
+                    <i class="fas fa-plus mr-2"></i>
+                    Buat Surat Keluar
+                </a>
+            @endif
         </div>
     </div>
 

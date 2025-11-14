@@ -44,10 +44,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
 
 
-    // Letter routes
+    // Letter routes - Surat Keluar dan Surat Masuk
     Route::resource('letters', LetterController::class);
     Route::get('/letters/type/{type}', [LetterController::class, 'index'])->name('letters.type');
     Route::get('/letters/{letter}/download', [LetterController::class, 'download'])->name('letters.download');
+
+    // Routes khusus untuk surat masuk dan surat keluar
+    Route::get('/incoming-letters', function() {
+        return redirect()->route('letters.type', ['type' => 'incoming']);
+    })->name('incoming-letters');
+
+    Route::get('/outgoing-letters', function() {
+        return redirect()->route('letters.type', ['type' => 'outgoing']);
+    })->name('outgoing-letters');
 
     // Disposition routes
     Route::resource('dispositions', DispositionController::class);

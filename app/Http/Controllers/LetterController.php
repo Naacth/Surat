@@ -17,30 +17,22 @@ class LetterController extends Controller
     {
         $type = $request->get('type', 'incoming');
         $user = auth()->user();
-        
+
         // Optimisasi: Gunakan eager loading dan index yang tepat
-        $query = Letter::with(['creator:id,name', 'assignee:id,name'])
-            ->where('letter_type', $type);
+        $query = Letter::with(['creator:id,name', 'assignee:id,name']);
+
+        // Atur akses berdasarkan permintaan baru:
+        // - Surat "masuk" = surat yang ditujukan ke user saat ini (assigned_to)
+        // - Surat "keluar" = surat yang dibuat oleh user saat ini (created_by)
+        if ($type === 'incoming') {
+            $query->where('assigned_to', $user->id);
+        } else { // outgoing
+            $query->where('created_by', $user->id);
+        }
 
         // Scope by company if present
         if ($user->company_id) {
             $query->where('company_id', $user->company_id);
-        }
-
-        // Filter based on user role - optimisasi dengan index
-        if ($user->isAdmin() || $user->isDirektur()) {
-            // can view all of selected type
-        } elseif ($user->isStaff()) {
-            $query->where(function($q) use ($user) {
-                $q->where('created_by', $user->id)
-                  ->orWhere('assigned_to', $user->id);
-            });
-        } elseif ($user->isPimpinan()) {
-            $query->where(function($q) use ($user) {
-                $q->where('created_by', $user->id)
-                  ->orWhere('assigned_to', $user->id)
-                  ->orWhere('division', $user->division);
-            });
         }
 
         // Filters
@@ -87,13 +79,13 @@ class LetterController extends Controller
         }
 
         $letters = $query->orderBy('created_at', 'desc')->paginate(15)->appends($request->query());
-        
+
         // Get available months and years for filter
         $availableMonths = Letter::selectRaw('DATE_FORMAT(created_at, "%Y-%m") as month')
             ->distinct()
             ->orderBy('month', 'desc')
             ->pluck('month');
-        
+
         $availableYears = Letter::selectRaw('YEAR(created_at) as year')
             ->distinct()
             ->orderBy('year', 'desc')
@@ -108,6 +100,7 @@ class LetterController extends Controller
         $users = Cache::remember('active_users', 600, function() {
             return User::where('is_active', true)->select('id', 'name', 'division')->get();
         });
+        // Mengembalikan tipe surat 'outgoing' secara default karena hanya surat keluar yang bisa dibuat
         return view('letters.create', compact('users'));
     }
 
@@ -116,30 +109,32 @@ class LetterController extends Controller
         $request->validate([
             'subject' => 'required|string|max:255',
             'content' => 'required|string',
-            'letter_type' => 'required|in:incoming,outgoing',
-            'letter_number' => 'nullable|required_if:letter_type,incoming|string|max:255|unique:letters,letter_number',
-            'sender' => 'nullable|required_if:letter_type,incoming|string|max:255',
-            'recipient' => 'nullable|required_if:letter_type,outgoing|string|max:255',
-            'date_received' => 'nullable|required_if:letter_type,incoming|date',
-            'date_sent' => 'nullable|required_if:letter_type,outgoing|date',
+            'recipient' => 'required|string|max:255',
+            'date_sent' => 'nullable|date',
             'priority' => 'required|in:low,medium,high,urgent',
-            'assigned_to' => 'nullable|exists:users,id',
+            'assigned_to' => 'required|exists:users,id', // Surat keluar harus ditugaskan ke seseorang
             'file' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
             'attachment_link' => 'nullable|url|max:2048'
         ]);
 
-        $data = $request->all();
-        $data['created_by'] = auth()->id();
-        $data['status'] = 'draft';
-        $data['division'] = auth()->user()->division;
-        $data['company_id'] = auth()->user()->company_id;
+        $data = [
+            'subject' => $request->subject,
+            'content' => $request->content,
+            'letter_type' => 'outgoing', // Selalu outgoing
+            'recipient' => $request->recipient,
+            'date_sent' => $request->date_sent,
+            'priority' => $request->priority,
+            'assigned_to' => $request->assigned_to,
+            'created_by' => auth()->id(),
+            'status' => 'draft',
+            'division' => auth()->user()->division,
+            'company_id' => auth()->user()->company_id,
+            'file_path' => null,
+            'attachment_link' => $request->attachment_link
+        ];
 
-        // Letter number: manual for incoming, auto for outgoing per division
-        if ($data['letter_type'] === 'incoming') {
-            // use provided letter_number (validated above)
-        } else {
-            $data['letter_number'] = $this->generateLetterNumber($data['letter_type'], $data['division']);
-        }
+        // Generate letter number secara otomatis
+        $data['letter_number'] = $this->generateLetterNumber('outgoing', $data['division']);
 
         // Handle file upload
         if ($request->hasFile('file')) {
@@ -154,29 +149,34 @@ class LetterController extends Controller
         // Send notification if assigned to someone
         if ($letter->assigned_to && $letter->assigned_to !== $letter->created_by) {
             NotificationService::sendLetterNotification($letter, 'dibuat');
-            
+
             // Also send email notification if enabled
             $emailService = new \App\Services\EmailNotificationService();
             $emailService->sendLetterNotification($letter, 'created');
         }
 
         return redirect()->route('letters.show', $letter)
-            ->with('success', 'Surat berhasil dibuat!');
+            ->with('success', 'Surat keluar berhasil dibuat!');
     }
 
     public function show(Letter $letter)
     {
         $this->authorize('view', $letter);
-        
+
         $letter->load(['creator', 'assignee', 'dispositions.fromUser', 'dispositions.toUser']);
-        
-        return view('letters.show', compact('letter'));
+
+        // Tentukan apakah ini surat masuk atau surat keluar untuk pengguna saat ini
+        $currentUser = auth()->user();
+        $isIncoming = $letter->assigned_to == $currentUser->id;  // Surat ditugaskan ke user saat ini
+        $isOutgoing = $letter->created_by == $currentUser->id;   // Surat dibuat oleh user saat ini
+
+        return view('letters.show', compact('letter', 'isIncoming', 'isOutgoing'));
     }
 
     public function edit(Letter $letter)
     {
         $this->authorize('update', $letter);
-        
+
         $users = User::where('is_active', true)->get();
         return view('letters.edit', compact('letter', 'users'));
     }
@@ -188,23 +188,14 @@ class LetterController extends Controller
         $request->validate([
             'subject' => 'required|string|max:255',
             'content' => 'required|string',
-            'sender' => 'nullable|required_if:letter_type,incoming|string|max:255',
-            'recipient' => 'nullable|required_if:letter_type,outgoing|string|max:255',
-            'date_received' => 'nullable|required_if:letter_type,incoming|date',
-            'date_sent' => 'nullable|required_if:letter_type,outgoing|date',
+            'recipient' => 'required|string|max:255',
+            'date_sent' => 'nullable|date',
             'priority' => 'required|in:low,medium,high,urgent',
-            'assigned_to' => 'nullable|exists:users,id',
+            'assigned_to' => 'required|exists:users,id',
             'status' => 'required|in:draft,pending,approved,rejected,completed',
             'file' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
             'attachment_link' => 'nullable|url|max:2048'
         ]);
-
-        // For incoming letters, allow editing letter_number but keep unique, ignoring current record
-        if ($request->get('letter_type', $letter->letter_type) === 'incoming') {
-            $request->validate([
-                'letter_number' => 'required|string|max:255|unique:letters,letter_number,' . $letter->id,
-            ]);
-        }
 
         $data = $request->all();
 
@@ -221,7 +212,7 @@ class LetterController extends Controller
         // Send notification if status changed
         if ($data['status'] !== $letter->getOriginal('status')) {
             NotificationService::sendLetterNotification($letter, $data['status']);
-            
+
             // Also send email notification if enabled
             $emailService = new \App\Services\EmailNotificationService();
             $emailService->sendLetterNotification($letter, $data['status']);

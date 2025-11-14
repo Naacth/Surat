@@ -18,15 +18,29 @@
                     <i class="fas fa-home mr-2"></i>
                     Kembali ke Dashboard
                 </a>
-                <a href="{{ route('letters.index') }}" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center">
-                    <i class="fas fa-arrow-left mr-2"></i>
-                    Kembali
-                </a>
+                @if($isIncoming)
+                    <a href="{{ route('incoming-letters') }}" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Surat Masuk
+                    </a>
+                @elseif($isOutgoing)
+                    <a href="{{ route('outgoing-letters') }}" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Surat Keluar
+                    </a>
+                @else
+                    <a href="{{ route('letters.index') }}" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Kembali
+                    </a>
+                @endif
                 @can('update', $letter)
+                @if($isOutgoing)  <!-- Hanya surat keluar yang bisa diedit -->
                 <a href="{{ route('letters.edit', $letter) }}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center">
                     <i class="fas fa-edit mr-2"></i>
                     Edit
                 </a>
+                @endif
                 @endcan
             </div>
         </div>
@@ -45,7 +59,13 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Surat</label>
-                        <p class="text-sm text-gray-900">{{ $letter->letter_type === 'incoming' ? 'Surat Masuk' : 'Surat Keluar' }}</p>
+                        @if($isIncoming)
+                            <p class="text-sm text-gray-900">Surat Masuk (Untuk Anda)</p>
+                        @elseif($isOutgoing)
+                            <p class="text-sm text-gray-900">Surat Keluar (Dari Anda)</p>
+                        @else
+                            <p class="text-sm text-gray-900">{{ $letter->letter_type === 'incoming' ? 'Surat Masuk' : 'Surat Keluar' }}</p>
+                        @endif
                     </div>
                     
                     <div>
@@ -202,10 +222,12 @@
                 </h3>
                 
                 <div class="space-y-3">
-                    <a href="{{ route('dispositions.create') }}" class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center justify-center">
+                    @if($isOutgoing || auth()->user()->isAdmin() || auth()->user()->isDirektur())
+                    <a href="{{ route('dispositions.create') }}?letter={{ $letter->id }}" class="w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center justify-center">
                         <i class="fas fa-share-alt mr-2"></i>
                         Buat Disposisi
                     </a>
+                    @endif
                     
                     @if($letter->file_path)
                     <a href="{{ route('letters.download', $letter) }}" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center">
