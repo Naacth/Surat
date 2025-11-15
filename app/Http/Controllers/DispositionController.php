@@ -90,25 +90,37 @@ class DispositionController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        // Clean the input before validation
+        $cleanInput = $request->all();
+
+        // Only validate subject and content if we're creating a new letter
+        $rules = [
             'letter_id' => 'nullable|exists:letters,id',
             'to_user_id' => 'required|exists:users,id',
             'note' => 'required|string',
             'priority' => 'required|in:low,medium,high,urgent',
             'due_date' => 'required|date|after:today',
-            'subject' => 'required_without:letter_id|string|max:255',
-            'content' => 'required_without:letter_id|string'
-        ]);
+        ];
 
-        $data = $request->all();
+        // Add validation for subject and content only if letter_id is not provided
+        if (!$request->filled('letter_id')) {
+            $rules['subject'] = 'required|string|max:255';
+            $rules['content'] = 'required|string';
+        }
+
+        $request->validate($rules);
+
+        $data = $request->only(['note', 'priority', 'due_date', 'to_user_id']);
         $data['from_user_id'] = auth()->id();
         $data['status'] = 'pending';
 
         // Jika tidak ada letter_id, buat surat otomatis
-        if (!$request->letter_id) {
+        if ($request->filled('letter_id')) {
+            $data['letter_id'] = $request->letter_id;
+        } else {
             $letter = Letter::create([
-                'subject' => $request->subject,
-                'content' => $request->content,
+                'subject' => trim($request->subject),
+                'content' => trim($request->content),
                 'letter_type' => 'outgoing',
                 'letter_number' => $this->generateLetterNumber('outgoing', auth()->user()->division),
                 'created_by' => auth()->id(),
@@ -119,7 +131,7 @@ class DispositionController extends Controller
                 'company_id' => auth()->user()->company_id,
                 'date_sent' => now()
             ]);
-            
+
             $data['letter_id'] = $letter->id;
         }
 
