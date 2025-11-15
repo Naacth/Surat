@@ -137,6 +137,14 @@ class DispositionController extends Controller
 
         $disposition = Disposition::create($data);
 
+        // Update letter status after creating disposition
+        if (isset($data['letter_id'])) {
+            $letter = Letter::find($data['letter_id']);
+            if ($letter) {
+                $this->updateLetterStatusBasedOnDispositions($letter);
+            }
+        }
+
         // Send notification to assigned user
         NotificationService::sendDispositionNotification($disposition);
 
@@ -174,6 +182,9 @@ class DispositionController extends Controller
 
         $disposition->update($request->all());
 
+        // Update letter status when disposition is updated
+        $this->updateLetterStatusBasedOnDispositions($disposition->letter);
+
         return redirect()->route('dispositions.show', $disposition)
             ->with('success', 'Disposisi berhasil diperbarui!');
     }
@@ -183,9 +194,15 @@ class DispositionController extends Controller
     public function destroy(Disposition $disposition)
     {
         $this->authorize('delete', $disposition);
-        
+
+        $letter = $disposition->letter; // Store reference before deletion
         $disposition->delete();
-        
+
+        // Update letter status after deleting disposition
+        if ($letter) {
+            $this->updateLetterStatusBasedOnDispositions($letter);
+        }
+
         return redirect()->route('dispositions.index')
             ->with('success', 'Disposisi berhasil dihapus!');
     }
@@ -193,7 +210,7 @@ class DispositionController extends Controller
     public function updateStatus(Request $request, Disposition $disposition)
     {
         $this->authorize('update', $disposition);
-        
+
         $request->validate([
             'status' => 'required|in:pending,in_progress,completed,rejected'
         ]);
@@ -203,6 +220,9 @@ class DispositionController extends Controller
             'status' => $request->status,
             'completed_at' => $request->status === 'completed' ? now() : null
         ]);
+
+        // Update letter status when disposition status is changed
+        $this->updateLetterStatusBasedOnDispositions($disposition->letter);
 
         if ($oldStatus !== $request->status) {
             \App\Services\NotificationService::send(
@@ -222,6 +242,38 @@ class DispositionController extends Controller
             'success' => true,
             'message' => 'Status disposisi berhasil diperbarui'
         ]);
+    }
+
+    private function updateLetterStatusBasedOnDispositions($letter)
+    {
+        if (!$letter) {
+            return;
+        }
+
+        // Get disposition status counts directly from database for efficiency
+        $totalDispositions = $letter->dispositions()->count();
+
+        if ($totalDispositions > 0) {
+            $completedCount = $letter->dispositions()->where('status', 'completed')->count();
+            $rejectedCount = $letter->dispositions()->where('status', 'rejected')->count();
+
+            // Count all completed and rejected as "done"
+            $doneCount = $completedCount + $rejectedCount;
+
+            if ($completedCount > 0 && $doneCount === $totalDispositions) {
+                // All dispositions are either completed or rejected (none still pending/in_progress)
+                $letter->update(['status' => 'completed']);
+            } elseif ($doneCount > 0 && $doneCount < $totalDispositions) {
+                // Some dispositions are done but some are still pending
+                $letter->update(['status' => 'in_progress']);
+            } else {
+                // No dispositions are completed or rejected - all still pending
+                $letter->update(['status' => 'pending']);
+            }
+        } else {
+            // If no dispositions, set letter status to pending
+            $letter->update(['status' => 'pending']);
+        }
     }
 
     private function generateLetterNumber($type, $division)
