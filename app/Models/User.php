@@ -85,9 +85,9 @@ class User extends Authenticatable
         return $this->hasMany(Disposition::class, 'to_user_id');
     }
 
-    public function notifications()
+    public function customNotifications()
     {
-        return $this->hasMany(Notification::class);
+        return $this->hasMany(\App\Models\Notification::class);
     }
 
     public function isAdmin()
