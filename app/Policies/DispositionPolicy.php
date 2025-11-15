@@ -9,8 +9,8 @@ class DispositionPolicy
 {
     public function view(User $user, Disposition $disposition)
     {
-        // Admin can view all dispositions
-        if ($user->isAdmin()) {
+        // Admin and Pimpinan can view all dispositions
+        if ($user->isAdmin() || $user->isPimpinan()) {
             return true;
         }
 
@@ -25,8 +25,8 @@ class DispositionPolicy
 
     public function update(User $user, Disposition $disposition)
     {
-        // Admin can update all dispositions
-        if ($user->isAdmin()) {
+        // Admin and Pimpinan can update all dispositions
+        if ($user->isAdmin() || $user->isPimpinan()) {
             return true;
         }
 
@@ -36,8 +36,8 @@ class DispositionPolicy
 
     public function delete(User $user, Disposition $disposition)
     {
-        // Admin can delete all dispositions
-        if ($user->isAdmin()) {
+        // Admin and Pimpinan can delete all dispositions
+        if ($user->isAdmin() || $user->isPimpinan()) {
             return true;
         }
 
