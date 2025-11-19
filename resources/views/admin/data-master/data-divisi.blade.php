@@ -16,7 +16,7 @@
             <div>{{ session('error') }}</div>
         </div>
     @endif
-    <!-- Header -->
+    <!-- Header -   ->
     <div class="mb-8">
         <div class="flex items-center justify-between">
             <div>

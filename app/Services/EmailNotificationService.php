@@ -75,15 +75,6 @@ class EmailNotificationService
             'disposition',
             $data
         );
-
-        // Create notification record
-        Notification::create([
-            'user_id' => $toUser->id,
-            'type' => 'disposition',
-            'title' => $title,
-            'message' => $message,
-            'data' => $data
-        ]);
     }
 
     /**
@@ -123,15 +114,6 @@ class EmailNotificationService
                     $data
                 );
 
-                // Create notification record
-                Notification::create([
-                    'user_id' => $assignee->id,
-                    'type' => 'letter',
-                    'title' => $title,
-                    'message' => $message,
-                    'data' => $data
-                ]);
-
                 if ($letter->status === 'pending_review') {
                     $this->sendSystemNotification(
                         [$letter->assigned_to],
@@ -161,15 +143,6 @@ class EmailNotificationService
                 'system',
                 $data
             );
-
-            // Create notification record
-            Notification::create([
-                'user_id' => $user->id,
-                'type' => 'system',
-                'title' => $title,
-                'message' => $message,
-                'data' => $data
-            ]);
         }
     }
 

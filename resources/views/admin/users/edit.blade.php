@@ -72,18 +72,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Perusahaan</label>
-                    <select name="company_id" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        <option value="">Tidak Ada Perusahaan</option>
-                        @foreach($companies as $company)
-                            <option value="{{ $company->id }}" {{ old('company_id', $user->company_id) == $company->id ? 'selected' : '' }}>
-                                {{ $company->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('company_id')
-                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-                    @enderror
+                    <!-- Perusahaan field is removed as per requirements -->
+                    <input type="hidden" name="company_id" value="{{ $user->company_id }}">
                 </div>
             </div>
 

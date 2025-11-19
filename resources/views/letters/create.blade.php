@@ -17,7 +17,7 @@
                     <i class="fas fa-home mr-2"></i>
                     Kembali ke Dashboard
                 </a>
-                <a href="{{ route('letters.index') }}" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center">
+                <a href="{{ route('letters.type', ['type' => 'outgoing']) }}" class="bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center">
                     <i class="fas fa-arrow-left mr-2"></i>
                     Kembali
                 </a>
@@ -47,15 +47,17 @@
                         @enderror
                     </div>
 
-                    <!-- Recipient -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Penerima</label>
-                        <input type="text" name="recipient" value="{{ old('recipient') }}"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error('recipient') border-red-500 @enderror"
-                               placeholder="Masukkan nama penerima" required>
-                        @error('recipient')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
+                    <!-- Recipient (automatically set from assigned user) -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-info-circle text-blue-500 mr-2"></i>Penerima
+                        </label>
+                        <p class="text-sm text-gray-600 mb-3">Penerima akan otomatis diisi berdasarkan user yang ditugaskan.</p>
+
+                        <div class="text-sm">
+                            <span class="font-medium">Catatan:</span>
+                            Nama penerima akan diisi otomatis sesuai dengan user yang dipilih pada field "Ditugaskan Kepada".
+                        </div>
                     </div>
 
                     <!-- Date Sent -->
@@ -139,14 +141,21 @@
                 </div>
             </div>
 
-            <!-- Submit Button -->
+            <!-- Submit Buttons -->
             <div class="mt-8 flex justify-end space-x-4">
-                <a href="{{ route('letters.index') }}" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition-colors duration-200">
+                <a href="{{ route('letters.type', ['type' => 'outgoing']) }}" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition-colors duration-200">
                     Batal
                 </a>
-                <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center">
+
+
+                <button type="submit" formaction="{{ route('letters.store') }}" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors duration-200 flex items-center" name="submit_type" value="draft">
                     <i class="fas fa-save mr-2"></i>
-                    Simpan Surat Keluar
+                    Simpan sebagai Draft
+                </button>
+
+                <button type="submit" formaction="{{ route('letters.store') }}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center" name="submit_type" value="send">
+                    <i class="fas fa-paper-plane mr-2"></i>
+                    Kirim Surat
                 </button>
             </div>
         </form>

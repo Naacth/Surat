@@ -109,7 +109,7 @@ class AdminController extends Controller
                 ->orderBy('created_at', 'desc')
                 ->paginate(10, ['*'], 'incoming_page');
         }
-        
+
         if ($type === 'all' || $type === 'outgoing') {
             $data['outgoing'] = Letter::where('letter_type', 'outgoing')
                 ->with(['creator:id,name,division'])
@@ -688,13 +688,12 @@ class AdminController extends Controller
     // Create User
     public function createUser()
     {
-        $companies = Company::select('id', 'name')->orderBy('name')->get();
         $divisions = User::selectRaw('DISTINCT division')
             ->whereNotNull('division')
             ->where('division', '!=', '')
             ->orderBy('division')
             ->pluck('division');
-        
+
         // Get positions from positions table
         try {
             $positions = Position::where('is_active', true)->orderBy('name')->pluck('name');
@@ -706,8 +705,8 @@ class AdminController extends Controller
                 ->orderBy('position')
                 ->pluck('position');
         }
-        
-        return view('admin.users.create', compact('companies', 'divisions', 'positions'));
+
+        return view('admin.users.create', compact('divisions', 'positions'));
     }
 
     // Store User
@@ -721,12 +720,12 @@ class AdminController extends Controller
             'division' => 'required|string|max:255',
             'position' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'company_id' => 'nullable|exists:companies,id',
             'is_active' => 'boolean',
             'email_notifications' => 'boolean'
         ]);
 
-        $data = $request->only(['name', 'email', 'role', 'division', 'position', 'phone', 'company_id']);
+        $data = $request->only(['name', 'email', 'role', 'division', 'position', 'phone']);
+        $data['company_id'] = null; // Set to null since we're removing company selection
         $data['password'] = Hash::make($request->password);
         $data['is_active'] = $request->has('is_active');
         $data['email_notifications'] = $request->has('email_notifications');
@@ -741,13 +740,12 @@ class AdminController extends Controller
     public function editUser($id)
     {
         $user = User::findOrFail($id);
-        $companies = Company::select('id', 'name')->orderBy('name')->get();
         $divisions = User::selectRaw('DISTINCT division')
             ->whereNotNull('division')
             ->where('division', '!=', '')
             ->orderBy('division')
             ->pluck('division');
-        
+
         // Get positions from positions table
         try {
             $positions = Position::where('is_active', true)->orderBy('name')->pluck('name');
@@ -759,13 +757,13 @@ class AdminController extends Controller
                 ->orderBy('position')
                 ->pluck('position');
         }
-        
+
         // Admin biasa tidak bisa edit superadmin
         if ($user->isSuperAdmin()) {
             abort(403, 'Anda tidak memiliki izin untuk mengedit Super Admin.');
         }
-        
-        return view('admin.users.edit', compact('user', 'companies', 'divisions', 'positions'));
+
+        return view('admin.users.edit', compact('user', 'divisions', 'positions'));
     }
 
     // Update User
@@ -786,12 +784,13 @@ class AdminController extends Controller
             'division' => 'required|string|max:255',
             'position' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
-            'company_id' => 'nullable|exists:companies,id',
             'is_active' => 'boolean',
             'email_notifications' => 'boolean'
         ]);
 
-        $data = $request->only(['name', 'email', 'role', 'division', 'position', 'phone', 'company_id']);
+        $data = $request->only(['name', 'email', 'role', 'division', 'position', 'phone']);
+        // Preserve existing company_id since we're removing company selection from form
+        $data['company_id'] = $user->company_id;
         
         // Admin biasa tidak bisa mengubah is_superadmin
         // Tetap pertahankan nilai is_superadmin yang ada

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Letter;
 use App\Models\Disposition;
@@ -29,9 +30,10 @@ class DashboardController extends Controller
         if ($user->isSuperAdmin()) {
             return redirect()->route('superadmin.dashboard');
         }
-        
+       // dd($user);
         // Cache statistics untuk 5 menit untuk mengurangi beban database
         $cacheKey = "dashboard_stats_user_{$user->id}";
+        $this->getStatistics($user);
         $stats = Cache::remember($cacheKey, 300, function() use ($user) {
             return $this->getStatistics($user);
         });
@@ -49,7 +51,8 @@ class DashboardController extends Controller
     {
         // Optimisasi: Gunakan satu query dengan conditional aggregation
         $letterQuery = Letter::query();
-        
+
+
         // Filter based on user role
         if ($user->isStaff()) {
             $letterQuery->where(function($q) use ($user) {
@@ -62,12 +65,43 @@ class DashboardController extends Controller
         }
 
         // Gunakan conditional aggregation untuk menghitung semua statistik dalam satu query
-        $letterStats = $letterQuery->selectRaw('
+        // Dari perspektif pengguna: incoming = ditugaskan ke pengguna, outgoing = dibuat oleh pengguna
+     // SIMPAN user id
+$userId = $user->id;
+
+// HAPUS kondisi WHERE sebelumnya
+$letterQuery->getQuery()->wheres = [];
+$letterQuery->getQuery()->bindings['where'] = [];
+
+// SET kondisi baru
+$letterQuery->where(function ($q) use ($userId) {
+    $q->where('created_by', $userId)
+      ->orWhere(function ($q2) use ($userId) {
+          $q2->where('assigned_to', $userId)
+             ->whereNotIn('status', ['draft']);
+      });
+});
+
+// SIMPAN QUERY sebelum ->first()
+$query = $letterQuery->selectRaw('
             COUNT(*) as total_letters,
-            SUM(CASE WHEN letter_type = "incoming" THEN 1 ELSE 0 END) as incoming_letters,
-            SUM(CASE WHEN letter_type = "outgoing" THEN 1 ELSE 0 END) as outgoing_letters
-        ')->first();
-        
+            SUM(CASE WHEN assigned_to = ? THEN 1 ELSE 0 END) as incoming_letters,
+            SUM(CASE WHEN created_by = ? THEN 1 ELSE 0 END) as outgoing_letters
+        ', [$userId, $userId]);
+
+// DEBUG SQL
+$sql = vsprintf(
+    str_replace('?', '%s', $query->toSql()),
+    $query->getBindings()
+);
+
+
+
+// JALANKAN QUERY
+$letterStats = $query->first();
+
+
+
         // Optimisasi: Query dispositions dengan kondisi yang sama
         $dispositionQuery = Disposition::query();
         if ($user->isStaff()) {
@@ -76,7 +110,7 @@ class DashboardController extends Controller
             // Pimpinan bisa melihat semua disposisi dari semua staff
             // Tidak ada filter khusus, bisa akses semua
         }
-        
+
         $pending_dispositions = $dispositionQuery->where('status', 'pending')->count();
 
         return [

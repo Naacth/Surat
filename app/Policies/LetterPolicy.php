@@ -54,9 +54,16 @@ class LetterPolicy
             return true;
         }
 
-        // Staff can update letters they created or are assigned to
+        // For staff, allow different levels of access based on their role in the letter
         if ($user->isStaff()) {
-            return $letter->created_by === $user->id || $letter->assigned_to === $user->id;
+            // Creator can only edit if it's still a draft
+            if ($letter->created_by === $user->id && $letter->status === 'draft') {
+                return true;
+            }
+            // Assigned user can manage the letter (update status, etc.)
+            if ($letter->assigned_to === $user->id) {
+                return true;
+            }
         }
 
         return false;

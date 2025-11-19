@@ -41,6 +41,17 @@
                     Edit
                 </a>
                 @endif
+                @if($isOutgoing && $letter->status === 'draft')
+                <form action="{{ route('letters.send', $letter) }}" method="POST" style="display:inline;" onsubmit="return confirm('Apakah Anda yakin ingin mengirim surat ini? Setelah dikirim, surat akan muncul di kotak masuk penerima dan tidak dapat diedit.');">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit"
+                            class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center">
+                        <i class="fas fa-paper-plane mr-2"></i>
+                        Kirim Surat
+                    </button>
+                </form>
+                @endif
                 @endcan
             </div>
         </div>

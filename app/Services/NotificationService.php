@@ -7,36 +7,39 @@ use App\Models\User;
 
 class NotificationService
 {
-    public static function send($userId, $type, $title, $message, $data = [])
+    public static function send($userId, $type, $title, $body, $data = [])
     {
+        // Simpan ke database
         $notification = Notification::create([
             'user_id' => $userId,
             'type' => $type,
             'title' => $title,
-            'message' => $message,
+            'message' => $body, // FIXED
             'data' => $data
         ]);
 
-        // Send Email notification if enabled
+        // Kirim email jika diaktifkan
         $user = User::find($userId);
         if ($user && $user->email_notifications && $user->email) {
-            $emailService = new \App\Services\EmailNotificationService();
-            $emailService->sendToUser($user, $title, $message, $type, $data);
+            try {
+                $emailService = new \App\Services\EmailNotificationService();
+                $emailService->sendToUser($user, $title, $body, $type, $data);
+            } catch (\Throwable $e) {
+                \Log::error("Email notification failed", [
+                    "user_id" => $userId,
+                    "error" => $e->getMessage()
+                ]);
+            }
         }
-
-        // WhatsApp notifications removed
-
-        // Trigger real-time notification if needed
-        // You can add WebSocket or Pusher integration here
 
         return $notification;
     }
 
-    public static function sendToMultiple($userIds, $type, $title, $message, $data = [])
+    public static function sendToMultiple($userIds, $type, $title, $body, $data = [])
     {
         $notifications = [];
         foreach ($userIds as $userId) {
-            $notifications[] = self::send($userId, $type, $title, $message, $data);
+            $notifications[] = self::send($userId, $type, $title, $body, $data);
         }
         return $notifications;
     }
@@ -44,13 +47,13 @@ class NotificationService
     public static function sendDispositionNotification($disposition)
     {
         $title = 'Disposisi Baru';
-        $message = "Anda menerima disposisi baru dari {$disposition->fromUser->name}";
-        
+        $body = "Anda menerima disposisi baru dari {$disposition->fromUser->name}";
+
         return self::send(
             $disposition->to_user_id,
             'disposition',
             $title,
-            $message,
+            $body,
             [
                 'disposition_id' => $disposition->id,
                 'letter_id' => $disposition->letter_id,
@@ -62,37 +65,57 @@ class NotificationService
     public static function sendLetterNotification($letter, $action)
     {
         $title = 'Surat ' . ucfirst($action);
-        $message = "Surat '{$letter->subject}' telah {$action}";
-        
-        // Notify assigned user if different from creator
-        if ($letter->assigned_to && $letter->assigned_to !== $letter->created_by) {
-            $notification = self::send(
-                $letter->assigned_to,
-                'letter',
-                $title,
-                $message,
-                [
-                    'letter_id' => $letter->id,
-                    'action' => $action
-                ]
-            );
-            
-            // Also send Email notification
-            $user = \App\Models\User::find($letter->assigned_to);
+        $body = "Surat '{$letter->subject}' telah {$action}";
+
+        // Skip jika assignment ke diri sendiri
+        if ($letter->assigned_to == $letter->created_by) {
+            return null;
+        }
+
+        // Cegah duplikasi notifikasi
+        $exists = Notification::where('user_id', $letter->assigned_to)
+            ->where('type', 'letter')
+            ->whereJsonContains('data', [
+                'letter_id' => $letter->id,
+                'action' => $action
+            ])
+            ->exists();
+
+        if ($exists) {
+            return null;
+        }
+
+        // Kirim notifikasi
+        $notification = self::send(
+            $letter->assigned_to,
+            'letter',
+            $title,
+            $body,
+            [
+                'letter_id' => $letter->id,
+                'action' => $action
+            ]
+        );
+
+        // Kirim email
+        try {
+            $user = User::find($letter->assigned_to);
             if ($user && $user->email_notifications && $user->email) {
                 $emailService = new \App\Services\EmailNotificationService();
                 $emailService->sendLetterNotification($letter, $action);
             }
-            
-            return $notification;
+        } catch (\Throwable $e) {
+            \Log::error("Email notification failed", [
+                "user_id" => $letter->assigned_to,
+                "error" => $e->getMessage()
+            ]);
         }
 
-        return null;
+        return $notification;
     }
 
-    public static function sendSystemNotification($userIds, $title, $message, $data = [])
+    public static function sendSystemNotification($userIds, $title, $body, $data = [])
     {
-        return self::sendToMultiple($userIds, 'system', $title, $message, $data);
+        return self::sendToMultiple($userIds, 'system', $title, $body, $data);
     }
 }
-

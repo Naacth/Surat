@@ -40,7 +40,7 @@
                 <span x-show="open" class="inline-flex items-center"><i class="fas fa-chevron-up mr-2"></i>Sembunyikan</span>
             </button>
         </div>
-        <form method="GET" action="{{ route('letters.index') }}" class="grid grid-cols-1 md:grid-cols-6 gap-4" x-show="open" x-collapse>
+        <form method="GET" action="{{ route('letters.type', ['type' => $type]) }}" class="grid grid-cols-1 md:grid-cols-6 gap-4" x-show="open" x-collapse>
             <input type="hidden" name="type" value="{{ $type }}">
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cari</label>
@@ -131,7 +131,13 @@
                             <div class="text-sm font-medium text-gray-900 dark:text-white">{{ $letter->subject }}</div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm text-gray-900 dark:text-white">{{ $type === 'incoming' ? $letter->sender : $letter->recipient }}</div>
+                            <div class="text-sm text-gray-900 dark:text-white">
+                                @if($type === 'incoming')
+                                    {{ $letter->creator->name ?? 'Unknown' }}
+                                @else
+                                    {{ $letter->recipient }}
+                                @endif
+                            </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $letter->status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : ($letter->status === 'pending' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300') }}">
@@ -144,7 +150,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {{ $type === 'incoming' ? $letter->date_received?->format('d/m/Y') : $letter->date_sent?->format('d/m/Y') }}
+                            {{ $type === 'incoming' ? ($letter->date_received ? $letter->date_received->format('d/m/Y') : $letter->created_at->format('d/m/Y')) : ($letter->date_sent ? $letter->date_sent->format('d/m/Y') : $letter->created_at->format('d/m/Y')) }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div class="flex items-center space-x-2">
